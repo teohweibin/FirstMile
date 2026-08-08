@@ -10,6 +10,8 @@ Two layers:
 
 Full product context: **[`docs/PRD.md`](docs/PRD.md)**.
 
+**🔴 Live demo:** _link updated shortly before the live demo — check back if this looks stale._
+
 ---
 
 ## The problem
