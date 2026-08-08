@@ -12,23 +12,26 @@ Full product context: **[`docs/PRD.md`](docs/PRD.md)**.
 
 ---
 
-## Judging criteria coverage
+## The problem
 
-Mapped directly against the rubric, with where to actually verify each claim — not just where it's mentioned in copy.
+In first-mile logistics, the biggest revenue opportunity isn't optimizing existing clients — it's catching B2B brands who are planning for peak season but haven't committed to a 3PL yet. A mid-size DTC brand visits a pricing page in September, spends 8 minutes reading about 11.11 capacity, and leaves without filling a form. Two days later an SDR finally notices — but the brand already signed with whichever rival called them that same afternoon. Speed-to-lead determines the win, and no one is watching the dashboard at 3pm on a Tuesday.
 
-| Criterion | Wt | Point split | Where it's real |
-|---|---|---|---|
-| **Business output** | 30 | Core problem 15 · quantified metric movement 10 · exception handling 5 | Catches sellers researching capacity *before* they fill a form, routes to a specialist inside an 8-min SLA (Dashboard urgent-alert bar + Workbench). KPIs on `/` are live counts from Supabase (ARR potential, enterprise-brand count, pipeline health %), not fixtures. Strategic accounts / ambiguous scores / consent conflicts are held for a human instead of auto-acting (Workbench + Consent Gate). |
-| **Architecture on Auto** (agent + integrations) | 20 | 5+ real Operators 8 · orchestration depth 7 · integration realism + Data Manager 5 | 5 Operators confirmed live in `operator_run_log`: Identify, Score, Suppress, Consent Gate, Route. Full pipeline is triggerable end-to-end from the Command Center (`POST /api/agent/trigger`, or say "run the pipeline" to AI Manager). `/data-manager` live-pings 5 integrations (Supabase, local Postgres, Supervity, Slack, Outlook) — Slack/Outlook report an honest `not_configured` when there's no real send evidence yet, instead of a hardcoded green light. |
-| **Customizability and Policies** | 20 | Applied before agent acts 8 · live no-code config 7 · auditability + breadth 5 | `POST /api/policies/evaluate` is called *by* the Consent Gate and Route Operators before they act — it's not UI decoration. `/ai/policies` supports structured (condition/action builder) and natural-language (AI-refined) policies, editable live, no redeploy. Every match writes to `policy_evaluations` for a full audit trail. |
-| **AI Insights** | 15 | Real processed data 6 · non-trivial + correct severity 5 · actionable next step 4 | `/ai/insights` recomputes 4 insight types on every request directly from Supabase (buying-group clusters, competitor visitor scans, cross-region consent conflicts, SDR capacity) — critical/warning/info severity from real thresholds. Each card carries a real deep link (e.g. `/workbench?account=X`), not a generic redirect. |
-| **Command Center and live demo** | 15 | Live dashboard 6 · grounded AI Manager 4 · coherent end-to-end run 5 | Dashboard auto-refreshes every 15s. AI Manager (Groq/Gemini function-calling) answers only from live tool output — pipeline summary, top leads, recent runs, and can trigger a real run — never fabricates numbers. "Run Pipeline" → real Supervity Orchestrator run → new `operator_run_log` rows → Dashboard/Data Manager reflect it within seconds. |
-| **Total** | **100** | | |
+## How it works
 
-**Bonus (+10, additive) — what's real vs. not claimed:**
-- ✅ 5th Operator (Consent Gate) beyond the core 4, with cross-border PDPA/GDPR/DPDP policies.
-- ✅ Deeper auditability/governance: `policy_evaluations` + `workbench_decisions` let a RevOps user trace *every* AI decision — who/what/why — without an engineer, straight from the UI.
-- ⚠️ Honest gap: Workbench decisions are captured and audited today, but don't yet feed back automatically into future scoring — no closed-loop self-learning or forecasting yet. That's the natural next step on top of the existing audit trail, not something we're claiming is done.
+**Layer 1 — Supervity Auto** runs 5 autonomous Operators against live visitor/CRM data: **Identify** (resolve a visitor to a company), **Score** (weighted ICP fit), **Suppress** (filter out rival 3PLs and bots), **Consent Gate** (block cross-border outreach until PDPA/GDPR/DPDP compliance is confirmed), **Route** (notify a specialist or auto-nurture, based on the policies below). Every run — and every field it processed — lands in Supabase, which this repo only ever reads.
+
+**Layer 2 — the Command Center** (this repo) is where a human steers, audits, and overrides that pipeline:
+
+- **Dashboard** — the peak-season countdown, live pipeline KPIs pulled straight from Supabase (not fixtures), and a one-click **Run Pipeline** that fires a real Orchestrator run and reflects the result within seconds.
+- **AI Policies** — routing rules a RevOps user edits live, no redeploy, in either a structured condition/action builder or plain English. These aren't cosmetic: `POST /api/policies/evaluate` is called *by* the Consent Gate and Route Operators before they act, and every match is written to an audit log.
+- **Workbench** — the human queue for exactly the cases the AI shouldn't decide alone: strategic accounts, ambiguous scores, cross-border consent conflicts. Approve / modify / reject, and the decision is recorded.
+- **AI Insights** — four analyses (buying-group research bursts, rival 3PL scanning, consent-region mismatches, sales-desk overcapacity) recomputed from live Supabase data on every request, each with a severity and a real deep link into the surface that fixes it.
+- **AI Manager** — a chat assistant (Groq/Gemini function-calling) that answers only from live tool calls against the pipeline — pipeline state, top leads, recent runs — and can trigger a real run on request. It never invents a number it can't back with a tool result.
+- **Data Manager** — live health for every connected system. An integration only shows healthy when there's real evidence it's working; if the Route Operator hasn't actually sent a Slack message yet, it says so instead of a hardcoded green light.
+
+## What's next
+
+Every human decision made in the Workbench is already captured and audited — that's the foundation for a closed feedback loop where a specialist's correction reshapes future scoring, but that loop isn't wired up yet. Same for forecasting: the data to support it (historical scores, decisions, outcomes) is being collected, just not modeled yet.
 
 ---
 
