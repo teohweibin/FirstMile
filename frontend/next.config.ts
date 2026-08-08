@@ -13,8 +13,12 @@ const nextConfig: NextConfig = {
   basePath: getBasePath(),
 
   env: {
+    // Nullish coalescing (not ||): an intentionally empty string means
+    // "same origin as the page" (proxied through /api/[...path] so the
+    // backend is never exposed directly) — a valid value, not a signal
+    // to fall back to localhost.
     NEXT_PUBLIC_API_URL:
-      process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8001',
+      process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:8001',
     INTERNAL_API_URL: process.env.INTERNAL_API_URL || 'http://backend:8000',
   },
   serverExternalPackages: [],

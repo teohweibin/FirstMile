@@ -94,10 +94,18 @@ cors_origins = [
     "http://127.0.0.1:3000",
     "http://127.0.0.1:3001",
 ]
+# Extra origins for one-off demo tunnels (comma-separated), e.g. a specific
+# ngrok URL if it's ever not covered by the regex below.
+extra_origins = os.getenv("EXTRA_CORS_ORIGINS", "")
+if extra_origins:
+    cors_origins.extend(o.strip() for o in extra_origins.split(",") if o.strip())
 
 app.add_middleware(
     CORSMiddleware,
     allow_origins=cors_origins,
+    # ngrok's free-tier subdomain is random on every restart — match the
+    # domain pattern instead of hardcoding a URL that goes stale.
+    allow_origin_regex=r"https://[a-zA-Z0-9-]+\.ngrok-free\.(app|dev)$",
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
