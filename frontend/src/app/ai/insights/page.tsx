@@ -2,8 +2,9 @@
 
 import { useState, useEffect, useCallback } from 'react'
 import { useRouter } from 'next/navigation'
-import { motion, AnimatePresence } from 'framer-motion'
+import { motion } from 'framer-motion'
 import { cn } from '@/lib/utils'
+import { apiClient } from '@/lib/api-client'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card'
 import { CardWatermark } from '@/components/ui/card-watermark'
@@ -11,6 +12,41 @@ import { Icons } from '@/components/ui/icons'
 import { InsightCard, type Insight } from '@/components/ai/insights/InsightCard'
 import { PatternCluster, type Pattern } from '@/components/ai/insights/PatternCluster'
 import { ActionCard, type ActionItem } from '@/components/ai/insights/ActionCard'
+
+// Backend response type from /api/insights
+type BackendInsight = {
+  id: string
+  title: string
+  kind: 'pattern' | 'anomaly' | 'recommendation'
+  severity: 'critical' | 'warning' | 'info'
+  confidence: number
+  summary: string
+  detail: Record<string, unknown>
+  action: string
+  action_target: string | null
+  generated_at: string
+}
+
+function mapInsight(b: BackendInsight): Insight {
+  return {
+    id: b.id,
+    type: b.kind,
+    severity: b.severity,
+    title: b.title,
+    description: b.summary,
+    data: b.detail,
+    suggested_action: b.action,
+    action_type: b.action_target?.startsWith('/ai/policies')
+      ? 'create_policy'
+      : b.action_target?.startsWith('/workbench')
+      ? 'investigate'
+      : 'review',
+    action_target: b.action_target,
+    confidence: b.confidence,
+    created_at: b.generated_at,
+    is_demo: false,
+  }
+}
 
 // ============================================================================
 // Demo Data — Replace with your own API integration
@@ -90,19 +126,6 @@ interface _InsightsResponse {
   actions: ActionItem[]
 }
 
-// Tab configuration
-interface Tab {
-  id: string
-  label: string
-  icon: React.ElementType
-}
-
-const tabs: Tab[] = [
-  { id: 'summary', label: 'Summary', icon: Icons.activity },
-  { id: 'patterns', label: 'Patterns', icon: Icons.layers },
-  { id: 'actions', label: 'Actions', icon: Icons.zap },
-]
-
 const containerVariants = {
   hidden: { opacity: 0 },
   visible: {
@@ -117,7 +140,6 @@ const itemVariants = {
 }
 
 export default function AIInsightsPage() {
-  const [activeTab, setActiveTab] = useState('summary')
   const [insights, setInsights] = useState<Insight[]>([])
   const [patterns, setPatterns] = useState<Pattern[]>([])
   const [actions, setActions] = useState<ActionItem[]>([])
@@ -127,13 +149,27 @@ export default function AIInsightsPage() {
 
   const fetchInsights = useCallback(async () => {
     setIsLoading(true)
-    // Simulate loading — replace with real API call
-    setTimeout(() => {
-      setInsights(DEMO_INSIGHTS)
-      setPatterns(DEMO_PATTERNS)
-      setActions(DEMO_ACTIONS)
+    try {
+      const [insightsData, patternsData, actionsData] = await Promise.allSettled([
+        apiClient.get<BackendInsight[]>('/api/insights'),
+        apiClient.get<Pattern[]>('/api/insights/patterns'),
+        apiClient.get<ActionItem[]>('/api/insights/actions'),
+      ])
+      if (insightsData.status === 'fulfilled') {
+        setInsights(insightsData.value.map(mapInsight))
+      }
+      if (patternsData.status === 'fulfilled') {
+        setPatterns(patternsData.value.map(p => ({ ...p, is_demo: false })))
+      }
+      if (actionsData.status === 'fulfilled') {
+        setActions(actionsData.value.map(a => ({ ...a, is_demo: false })))
+      }
+    } catch (err) {
+      console.error('[insights] fetch failed:', err)
+      setInsights([])
+    } finally {
       setIsLoading(false)
-    }, 300)
+    }
   }, [])
 
   useEffect(() => {
@@ -142,17 +178,36 @@ export default function AIInsightsPage() {
 
   const handleAnalyze = async () => {
     setIsAnalyzing(true)
-    // Simulate analysis — replace with real API call
-    setTimeout(() => {
-      setInsights(DEMO_INSIGHTS)
-      setPatterns(DEMO_PATTERNS)
-      setActions(DEMO_ACTIONS)
+    try {
+      const [insightsData, patternsData, actionsData] = await Promise.allSettled([
+        apiClient.get<BackendInsight[]>('/api/insights'),
+        apiClient.get<Pattern[]>('/api/insights/patterns'),
+        apiClient.get<ActionItem[]>('/api/insights/actions'),
+      ])
+      if (insightsData.status === 'fulfilled') {
+        setInsights(insightsData.value.map(mapInsight))
+      }
+      if (patternsData.status === 'fulfilled') {
+        setPatterns(patternsData.value.map(p => ({ ...p, is_demo: false })))
+      }
+      if (actionsData.status === 'fulfilled') {
+        setActions(actionsData.value.map(a => ({ ...a, is_demo: false })))
+      }
+    } catch (err) {
+      console.error('[insights] re-analyze failed:', err)
+    } finally {
       setIsAnalyzing(false)
-    }, 1500)
+    }
   }
 
   const handleInsightAction = useCallback(async (insight: Insight) => {
-    // Route based on action_type
+    // Prefer the real deep link the backend computed (e.g. /workbench?account=123)
+    // over a generic fallback, so the button actually lands you on the specific
+    // account/lead the insight is about instead of just "a relevant page."
+    if (insight.action_target) {
+      router.push(insight.action_target)
+      return
+    }
     switch (insight.action_type) {
       case 'create_policy':
         router.push('/ai/policies?tab=create-with-ai')
@@ -172,7 +227,13 @@ export default function AIInsightsPage() {
   }, [])
 
   const handleApplyAction = useCallback(async (action: ActionItem) => {
-    // Route based on action type
+    const configuredRoute = typeof action.action_config?.route === 'string'
+      ? action.action_config.route
+      : null
+    if (configuredRoute) {
+      router.push(configuredRoute)
+      return
+    }
     switch (action.action_type) {
       case 'create_policy':
         router.push('/ai/policies?tab=create-with-ai')
@@ -202,10 +263,10 @@ export default function AIInsightsPage() {
       <motion.div variants={itemVariants} className="flex items-center justify-between">
         <div>
           <h1 className="text-display-3 font-bold tracking-tight text-brand-navy lg:text-display-2">
-            AI Insights
+            First-Mile AI Insights
           </h1>
           <p className="mt-2 text-lg text-muted-foreground">
-            AI-powered analysis of your data. Discover patterns, anomalies, and optimization opportunities.
+            Live peak-season research patterns, rival 3PL anomalies, and specialist recommendations — computed from real seller inquiry data.
           </p>
         </div>
         <Button
@@ -227,18 +288,17 @@ export default function AIInsightsPage() {
         </Button>
       </motion.div>
 
-      {/* Demo Data Notice */}
+      {/* Live Data Notice */}
       <motion.div 
         variants={itemVariants}
-        className="rounded-lg border border-amber-200 bg-amber-50 p-4"
+        className="rounded-lg border border-emerald-200 bg-emerald-50/70 p-4"
       >
         <div className="flex items-start gap-3">
-          <Icons.info className="h-5 w-5 text-amber-600 mt-0.5" />
+          <Icons.checkCircle className="h-5 w-5 text-emerald-600 mt-0.5" />
           <div className="flex-1">
-            <p className="font-medium text-amber-900">Demo Insights</p>
-            <p className="text-sm text-amber-700 mt-1">
-              Items marked with [DEMO] are sample data for demonstration purposes. 
-              Connect your AI backend to enable real-time analysis of your data.
+            <p className="font-medium text-emerald-900">Live First-Mile Pipeline Insights</p>
+            <p className="text-sm text-emerald-700 mt-1">
+              Synthesized directly from processed seller inquiry signals, peak-season routing decisions, and Consent Gate policy evaluations.
             </p>
           </div>
         </div>
@@ -286,163 +346,86 @@ export default function AIInsightsPage() {
         </Card>
       </motion.div>
 
-      {/* Tab Navigation */}
-      <motion.div variants={itemVariants}>
-        <div className={cn(
-          'inline-flex items-center gap-1 rounded-xl p-1',
-          'bg-white/50 border border-border/50',
-          'backdrop-blur-sm'
-        )}>
-          {tabs.map((tab) => {
-            const isActive = activeTab === tab.id
-            const Icon = tab.icon
-            
-            return (
-              <button
-                key={tab.id}
-                onClick={() => setActiveTab(tab.id)}
-                className={cn(
-                  'relative flex items-center gap-2 rounded-lg px-4 py-2.5',
-                  'text-sm font-medium transition-all duration-200',
-                  'focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-cornflower/50',
-                  isActive
-                    ? 'text-white'
-                    : 'text-muted-foreground hover:text-foreground hover:bg-white/50'
-                )}
-              >
-                {isActive && (
-                  <motion.div
-                    layoutId="activeInsightTab"
-                    className="absolute inset-0 rounded-lg bg-brand-navy shadow-soft"
-                    transition={{ type: 'spring', stiffness: 400, damping: 30 }}
-                  />
-                )}
-                <span className="relative z-10 flex items-center gap-2">
-                  <Icon className="h-4 w-4" strokeWidth={1.5} />
-                  <span className="hidden sm:inline">{tab.label}</span>
-                </span>
-              </button>
-            )
-          })}
+      {/* Single continuous flow — no tabs to click through */}
+      {isLoading ? (
+        <div className="flex items-center justify-center py-12">
+          <Icons.loader className="h-8 w-8 animate-spin text-brand-cornflower" />
         </div>
-      </motion.div>
-
-      {/* Tab Content */}
-      <AnimatePresence mode="wait">
-        <motion.div
-          key={activeTab}
-          initial={{ opacity: 0, y: 10 }}
-          animate={{ opacity: 1, y: 0 }}
-          exit={{ opacity: 0, y: -10 }}
-          transition={{ duration: 0.2 }}
-        >
-          {isLoading ? (
-            <div className="flex items-center justify-center py-12">
-              <Icons.loader className="h-8 w-8 animate-spin text-brand-cornflower" />
-            </div>
-          ) : (
-            <>
-              {activeTab === 'summary' && (
-                <Card className="relative overflow-hidden">
-                  <CardWatermark opacity={2} scale={1} />
-                  <CardHeader className="relative z-10">
-                    <CardTitle>All Insights</CardTitle>
-                    <CardDescription>
-                      {insights.length} insights generated from your data analysis.
-                    </CardDescription>
-                  </CardHeader>
-                  <CardContent className="relative z-10 space-y-4">
-                    {insights.length === 0 ? (
-                      <div className="flex flex-col items-center justify-center py-12 text-center">
-                        <div className={cn(
-                          'mb-4 flex h-16 w-16 items-center justify-center rounded-2xl',
-                          'bg-gradient-to-br from-brand-cornflower/20 to-brand-purple/20'
-                        )}>
-                          <Icons.lightbulb className="h-8 w-8 text-brand-cornflower" strokeWidth={1.5} />
-                        </div>
-                        <h3 className="font-display text-lg font-semibold text-brand-navy">
-                          No insights yet
-                        </h3>
-                        <p className="mt-1 max-w-sm text-sm text-muted-foreground">
-                          Run an analysis to discover patterns, anomalies, and recommendations.
-                        </p>
-                        <Button
-                          variant="gradient"
-                          className="mt-6"
-                          onClick={handleAnalyze}
-                          disabled={isAnalyzing}
-                        >
-                          <Icons.sparkles className="mr-2 h-4 w-4" strokeWidth={1.5} />
-                          Generate Insights
-                        </Button>
-                      </div>
-                    ) : (
-                      insights.map((insight) => (
-                        <InsightCard
-                          key={insight.id}
-                          insight={insight}
-                          onAction={handleInsightAction}
-                          onDismiss={handleDismissInsight}
-                        />
-                      ))
-                    )}
-                  </CardContent>
-                </Card>
+      ) : (
+        <motion.div variants={itemVariants} className="space-y-6">
+          {/* Insights + Actions — each card is its own issue + suggested action */}
+          <Card className="relative overflow-hidden">
+            <CardWatermark opacity={2} scale={1} />
+            <CardHeader className="relative z-10">
+              <CardTitle>Issues &amp; Recommended Actions</CardTitle>
+              <CardDescription>
+                {insights.length + actions.length} item{insights.length + actions.length === 1 ? '' : 's'} — each with its own issue and suggested action, so there&rsquo;s nothing to flip between.
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="relative z-10 space-y-4">
+              {insights.length === 0 && actions.length === 0 ? (
+                <div className="flex flex-col items-center justify-center py-12 text-center">
+                  <div className={cn(
+                    'mb-4 flex h-16 w-16 items-center justify-center rounded-2xl',
+                    'bg-gradient-to-br from-brand-cornflower/20 to-brand-purple/20'
+                  )}>
+                    <Icons.lightbulb className="h-8 w-8 text-brand-cornflower" strokeWidth={1.5} />
+                  </div>
+                  <h3 className="font-display text-lg font-semibold text-brand-navy">
+                    No insights yet
+                  </h3>
+                  <p className="mt-1 max-w-sm text-sm text-muted-foreground">
+                    Run an analysis to discover issues and recommendations.
+                  </p>
+                  <Button
+                    variant="gradient"
+                    className="mt-6"
+                    onClick={handleAnalyze}
+                    disabled={isAnalyzing}
+                  >
+                    <Icons.sparkles className="mr-2 h-4 w-4" strokeWidth={1.5} />
+                    Generate Insights
+                  </Button>
+                </div>
+              ) : (
+                <>
+                  {insights.map((insight) => (
+                    <InsightCard
+                      key={insight.id}
+                      insight={insight}
+                      onAction={handleInsightAction}
+                      onDismiss={handleDismissInsight}
+                    />
+                  ))}
+                  {actions.map((action, idx) => (
+                    <ActionCard
+                      key={`action-${idx}`}
+                      action={action}
+                      onApply={handleApplyAction}
+                    />
+                  ))}
+                </>
               )}
+            </CardContent>
+          </Card>
 
-              {activeTab === 'patterns' && (
-                <Card className="relative overflow-hidden">
-                  <CardWatermark opacity={2} scale={1} />
-                  <CardHeader className="relative z-10">
-                    <CardTitle>Detected Patterns</CardTitle>
-                    <CardDescription>
-                      Recurring behaviors and trends identified in your data.
-                    </CardDescription>
-                  </CardHeader>
-                  <CardContent className="relative z-10">
-                    <PatternCluster patterns={patterns} />
-                  </CardContent>
-                </Card>
-              )}
-
-              {activeTab === 'actions' && (
-                <Card className="relative overflow-hidden">
-                  <CardWatermark opacity={2} scale={1} />
-                  <CardHeader className="relative z-10">
-                    <CardTitle>Recommended Actions</CardTitle>
-                    <CardDescription>
-                      AI-suggested improvements based on your insights.
-                    </CardDescription>
-                  </CardHeader>
-                  <CardContent className="relative z-10 space-y-3">
-                    {actions.length === 0 ? (
-                      <div className="flex flex-col items-center justify-center py-12 text-center">
-                        <div className={cn(
-                          'mb-4 flex h-12 w-12 items-center justify-center rounded-xl',
-                          'bg-muted/50'
-                        )}>
-                          <Icons.zap className="h-6 w-6 text-muted-foreground" strokeWidth={1.5} />
-                        </div>
-                        <p className="text-sm text-muted-foreground">
-                          No actions recommended at this time.
-                        </p>
-                      </div>
-                    ) : (
-                      actions.map((action, idx) => (
-                        <ActionCard
-                          key={idx}
-                          action={action}
-                          onApply={handleApplyAction}
-                        />
-                      ))
-                    )}
-                  </CardContent>
-                </Card>
-              )}
-            </>
+          {/* Background context — not an issue, just what the AI is seeing */}
+          {patterns.length > 0 && (
+            <Card className="relative overflow-hidden">
+              <CardWatermark opacity={2} scale={1} />
+              <CardHeader className="relative z-10">
+                <CardTitle className="text-base">Patterns Observed</CardTitle>
+                <CardDescription>
+                  Background context — recurring trends with no action needed yet.
+                </CardDescription>
+              </CardHeader>
+              <CardContent className="relative z-10">
+                <PatternCluster patterns={patterns} />
+              </CardContent>
+            </Card>
           )}
         </motion.div>
-      </AnimatePresence>
+      )}
     </motion.div>
   )
 }

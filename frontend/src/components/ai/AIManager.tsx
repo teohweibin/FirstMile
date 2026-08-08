@@ -12,6 +12,8 @@ import { Button } from '@/components/ui/button'
 import { ChatMessage } from './ChatMessage'
 import { ChatInput } from './ChatInput'
 import { CapabilityBubbles } from './CapabilityBubbles'
+import { FollowUpChips } from './FollowUpChips'
+import { HistoryPanel } from './HistoryPanel'
 
 // ============================================================================
 // Animation Variants
@@ -61,6 +63,13 @@ export function AIManager() {
     chatHistory,
     addMessage,
     clearHistory,
+    sessions,
+    currentSessionId,
+    isHistoryOpen,
+    toggleHistory,
+    startNewSession,
+    loadSession,
+    deleteSession,
     isTyping,
     setIsTyping,
     currentPageContext,
@@ -120,7 +129,11 @@ export function AIManager() {
         args: Record<string, unknown>
         result?: unknown
       }
-      const data = await apiClient.post<{ response: string; tool_calls?: ToolCallResponse[] }>('/api/ai/chat', {
+      const data = await apiClient.post<{
+        response: string
+        tool_calls?: ToolCallResponse[]
+        suggested_followups?: string[]
+      }>('/api/ai/chat', {
         message: content,
         history: chatHistory.filter(m => !m.isLoading).map(m => ({
           role: m.role,
@@ -134,6 +147,7 @@ export function AIManager() {
         role: 'assistant',
         content: data.response || 'I apologize, but I encountered an issue processing your request.',
         toolCalls: data.tool_calls,
+        suggestedFollowups: data.suggested_followups,
       })
     } catch {
       addMessage({
@@ -221,7 +235,18 @@ export function AIManager() {
             >
               {/* Decorative gradient border */}
               <div className="absolute inset-0 rounded-2xl bg-gradient-to-br from-brand-cornflower/20 via-transparent to-brand-purple/20 pointer-events-none" />
-              
+
+              {/* Chat History Slide-out Panel */}
+              <HistoryPanel
+                isOpen={isHistoryOpen}
+                sessions={sessions}
+                currentSessionId={currentSessionId}
+                onSelect={loadSession}
+                onDelete={deleteSession}
+                onNewChat={startNewSession}
+                onClose={toggleHistory}
+              />
+
               {/* Header */}
               <div className="relative border-b border-border/30 px-6 py-5">
                 <div className="flex items-center justify-between">
@@ -237,23 +262,57 @@ export function AIManager() {
                     </div>
                     
                     <div>
-                      <h2 
+                      <h2
                         id="ai-manager-title"
                         className="text-xl font-semibold text-brand-navy"
                       >
-                        AutoPilot AI
+                        First-Mile AI Manager
                       </h2>
-                      <p 
+                      <p
                         id="ai-manager-description"
                         className="text-sm text-muted-foreground"
                       >
-                        Your intelligent command center assistant
+                        Grounded Q&A on your live SEA peak-season seller pipeline
                       </p>
                     </div>
                   </div>
 
                   {/* Actions */}
                   <div className="flex items-center gap-2">
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      onClick={toggleHistory}
+                      className={cn(
+                        'gap-1.5',
+                        isHistoryOpen
+                          ? 'text-brand-cornflower bg-brand-cornflower/10'
+                          : 'text-muted-foreground hover:text-foreground'
+                      )}
+                      title="Chat history"
+                    >
+                      <Icons.clock className="h-4 w-4" strokeWidth={1.5} />
+                      <span className="hidden sm:inline">History</span>
+                      {sessions.length > 0 && (
+                        <span className="ml-0.5 rounded-full bg-brand-cornflower/15 px-1.5 py-0.5 text-[10px] font-semibold text-brand-cornflower">
+                          {sessions.length}
+                        </span>
+                      )}
+                    </Button>
+
+                    {chatHistory.length > 0 && (
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        onClick={startNewSession}
+                        className="text-muted-foreground hover:text-foreground gap-1.5"
+                        title="Start a new conversation"
+                      >
+                        <Icons.plus className="h-4 w-4" strokeWidth={1.5} />
+                        <span className="hidden sm:inline">New</span>
+                      </Button>
+                    )}
+
                     {chatHistory.length > 0 && (
                       <Button
                         variant="ghost"
@@ -266,7 +325,7 @@ export function AIManager() {
                         <span className="hidden sm:inline">Clear</span>
                       </Button>
                     )}
-                    
+
                     <Button
                       variant="ghost"
                       size="icon"
@@ -316,10 +375,10 @@ export function AIManager() {
                     </div>
                     
                     <h3 className="font-display text-xl font-semibold text-brand-navy">
-                      How can I help you?
+                      Ask about your first-mile pipeline
                     </h3>
                     <p className="mt-2 max-w-sm text-muted-foreground">
-                      Ask me anything about your data, or use a quick action below.
+                      Every answer is grounded in live seller / brand / operator data — never fabricated. Try one:
                     </p>
 
                     {/* Quick Actions - Capability Bubbles */}
@@ -330,17 +389,52 @@ export function AIManager() {
                 ) : (
                   /* Chat Messages */
                   <div className="space-y-4">
-                    {chatHistory.map((message) => (
-                      <ChatMessage
-                        key={message.id}
-                        message={message}
-                        userName={session?.user?.name || undefined}
-                        userImage={session?.user?.image}
-                      />
-                    ))}
+                    {chatHistory.map((message, idx) => {
+                      const isLastMessage = idx === chatHistory.length - 1
+                      const showFollowups =
+                        isLastMessage &&
+                        message.role === 'assistant' &&
+                        !message.isLoading &&
+                        !isTyping &&
+                        (message.suggestedFollowups?.length ?? 0) > 0
+
+                      return (
+                        <div key={message.id}>
+                          <ChatMessage
+                            message={message}
+                            userName={session?.user?.name || undefined}
+                            userImage={session?.user?.image}
+                          />
+                          {showFollowups && (
+                            <FollowUpChips
+                              suggestions={message.suggestedFollowups!}
+                              onSelect={handleQuickAction}
+                              disabled={isTyping}
+                            />
+                          )}
+                        </div>
+                      )
+                    })}
                     <div ref={messagesEndRef} />
                   </div>
                 )}
+              </div>
+
+              {/* Pinned quick action — always available, not just on first open */}
+              <div className="relative border-t border-border/30 px-6 py-2.5 flex items-center justify-between gap-2">
+                <span className="text-xs text-muted-foreground">
+                  Real action — notifies the sales team if new leads are found
+                </span>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => handleQuickAction('run the pipeline')}
+                  disabled={isTyping}
+                  className="gap-1.5 text-brand-navy border-brand-cornflower/30 hover:bg-brand-cornflower/10"
+                >
+                  <Icons.zap className="h-3.5 w-3.5 text-brand-cornflower" strokeWidth={1.5} />
+                  Run Pipeline
+                </Button>
               </div>
 
               {/* Input Area */}

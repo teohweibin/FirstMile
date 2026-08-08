@@ -1,0 +1,828 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>User Flow — SEA First-Mile Peak-Season Revenue Capture AI</title>
+<style>
+  :root {
+    --navy: #1a2340;
+    --cornflower: #6366f1;
+    --purple: #8b5cf6;
+    --red: #ef4444;
+    --amber: #f59e0b;
+    --emerald: #10b981;
+    --sky: #0ea5e9;
+    --violet: #a855f7;
+    --slate-50: #f8fafc;
+    --slate-100: #f1f5f9;
+    --slate-200: #e2e8f0;
+    --slate-300: #cbd5e1;
+    --slate-500: #64748b;
+    --slate-600: #475569;
+    --slate-700: #334155;
+    --slate-800: #1e293b;
+    --slate-900: #0f172a;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Inter", Roboto, sans-serif;
+    background: linear-gradient(135deg, #fafbff 0%, #fff5f5 50%, #fefce8 100%);
+    color: var(--slate-800);
+    line-height: 1.55;
+    min-height: 100vh;
+    padding: 32px 24px;
+  }
+
+  .container { max-width: 1400px; margin: 0 auto; }
+
+  /* Header */
+  .header {
+    text-align: center;
+    margin-bottom: 48px;
+    padding: 32px 24px;
+    background: white;
+    border-radius: 20px;
+    box-shadow: 0 4px 24px rgba(15, 23, 42, 0.06);
+    border: 1px solid var(--slate-200);
+    position: relative;
+    overflow: hidden;
+  }
+  .header::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 4px;
+    background: linear-gradient(90deg, var(--red), var(--amber), var(--emerald), var(--violet));
+  }
+  .header .pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--navy);
+    color: white;
+    padding: 6px 14px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+    margin-bottom: 16px;
+  }
+  .header .pill .dot {
+    width: 6px; height: 6px; border-radius: 50%;
+    background: var(--emerald);
+    animation: pulse 2s infinite;
+  }
+  @keyframes pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.6; transform: scale(1.3); }
+  }
+  h1 {
+    font-size: 40px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    color: var(--navy);
+    line-height: 1.15;
+    margin-bottom: 12px;
+  }
+  h1 .gradient {
+    background: linear-gradient(135deg, var(--cornflower), var(--purple));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  .header p {
+    font-size: 18px;
+    color: var(--slate-600);
+    max-width: 720px;
+    margin: 0 auto;
+  }
+  .header .peak-pills {
+    margin-top: 20px;
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .peak-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 12px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 600;
+    border: 1px solid;
+  }
+  .peak-pill .p-dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; opacity: 0.7; }
+  .pp-red { color: var(--red); background: #fef2f2; border-color: #fecaca; }
+  .pp-amber { color: var(--amber); background: #fffbeb; border-color: #fed7aa; }
+  .pp-emerald { color: var(--emerald); background: #ecfdf5; border-color: #a7f3d0; }
+  .pp-violet { color: var(--violet); background: #faf5ff; border-color: #e9d5ff; }
+
+  /* Section title */
+  .section {
+    margin-bottom: 48px;
+  }
+  .section-title {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 20px;
+    padding-left: 4px;
+  }
+  .section-title .num {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px; height: 32px;
+    border-radius: 8px;
+    background: var(--navy);
+    color: white;
+    font-weight: 700;
+    font-size: 14px;
+  }
+  .section-title h2 {
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--navy);
+  }
+
+  /* Personas grid */
+  .personas {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+  }
+  @media (max-width: 1024px) { .personas { grid-template-columns: repeat(2, 1fr); } }
+  @media (max-width: 640px)  { .personas { grid-template-columns: 1fr; } }
+  .persona-card {
+    background: white;
+    border: 1px solid var(--slate-200);
+    border-radius: 14px;
+    padding: 20px;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+    transition: transform 0.15s, box-shadow 0.15s;
+  }
+  .persona-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
+  }
+  .persona-card.primary-buyer { border-top: 3px solid var(--red); }
+  .persona-card.primary-user { border-top: 3px solid var(--cornflower); }
+  .persona-card.secondary-1  { border-top: 3px solid var(--emerald); }
+  .persona-card.secondary-2  { border-top: 3px solid var(--purple); }
+  .persona-icon {
+    font-size: 28px;
+    margin-bottom: 8px;
+  }
+  .persona-tag {
+    display: inline-block;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    padding: 3px 8px;
+    border-radius: 4px;
+    margin-bottom: 8px;
+  }
+  .tag-buyer { color: var(--red); background: #fef2f2; }
+  .tag-user  { color: var(--cornflower); background: #eef2ff; }
+  .tag-secondary { color: var(--slate-600); background: var(--slate-100); }
+  .persona-card h3 {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--navy);
+    margin-bottom: 6px;
+  }
+  .persona-card .role {
+    font-size: 12px;
+    color: var(--slate-500);
+    margin-bottom: 12px;
+    line-height: 1.4;
+  }
+  .persona-card .quote {
+    font-size: 13px;
+    color: var(--slate-700);
+    font-style: italic;
+    padding-top: 12px;
+    border-top: 1px dashed var(--slate-200);
+    line-height: 1.45;
+  }
+
+  /* Flow diagram */
+  .flow {
+    background: white;
+    border: 1px solid var(--slate-200);
+    border-radius: 16px;
+    padding: 32px 24px;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+  }
+  .flow-start {
+    text-align: center;
+    margin-bottom: 8px;
+  }
+  .flow-start .entry-pill {
+    display: inline-block;
+    background: linear-gradient(135deg, var(--navy), var(--slate-800));
+    color: white;
+    padding: 10px 24px;
+    border-radius: 999px;
+    font-weight: 600;
+    font-size: 14px;
+    letter-spacing: 0.02em;
+  }
+  .arrow-down {
+    display: block;
+    width: 2px;
+    height: 20px;
+    background: var(--slate-300);
+    margin: 0 auto;
+    position: relative;
+  }
+  .arrow-down::after {
+    content: '';
+    position: absolute;
+    bottom: -4px; left: 50%;
+    transform: translateX(-50%) rotate(45deg);
+    width: 8px; height: 8px;
+    border-right: 2px solid var(--slate-300);
+    border-bottom: 2px solid var(--slate-300);
+  }
+  .dashboard-hub {
+    max-width: 520px;
+    margin: 0 auto;
+    padding: 24px;
+    background: linear-gradient(135deg, #eef2ff 0%, #fef3c7 100%);
+    border: 2px solid var(--cornflower);
+    border-radius: 16px;
+    text-align: center;
+    position: relative;
+  }
+  .dashboard-hub .badge {
+    position: absolute;
+    top: -12px; left: 50%;
+    transform: translateX(-50%);
+    background: var(--cornflower);
+    color: white;
+    padding: 3px 12px;
+    border-radius: 999px;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+  }
+  .dashboard-hub h4 {
+    font-size: 20px;
+    color: var(--navy);
+    margin-bottom: 8px;
+    font-weight: 700;
+  }
+  .dashboard-hub .desc {
+    font-size: 13px;
+    color: var(--slate-600);
+    margin-bottom: 12px;
+  }
+  .dashboard-hub .mini-cards {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+    margin-top: 12px;
+  }
+  .mini-card {
+    background: white;
+    padding: 8px 6px;
+    border-radius: 8px;
+    font-size: 10px;
+    color: var(--slate-600);
+    font-weight: 600;
+    text-align: center;
+    border: 1px solid var(--slate-200);
+  }
+
+  /* Branches */
+  .branch-container {
+    margin-top: 32px;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+    position: relative;
+  }
+  .branch-container::before {
+    content: '';
+    position: absolute;
+    top: -20px; left: 50%;
+    transform: translateX(-50%);
+    width: calc(66.6% + 40px);
+    height: 20px;
+    border-top: 2px solid var(--slate-300);
+    border-left: 2px solid var(--slate-300);
+    border-right: 2px solid var(--slate-300);
+    border-top-left-radius: 8px;
+    border-top-right-radius: 8px;
+  }
+  @media (max-width: 900px) {
+    .branch-container { grid-template-columns: 1fr; }
+    .branch-container::before { display: none; }
+  }
+  .branch {
+    padding: 20px;
+    border-radius: 12px;
+    background: white;
+    border: 2px solid;
+    position: relative;
+  }
+  .branch.insights { border-color: var(--violet); }
+  .branch.insights::before { background: var(--violet); }
+  .branch.workbench { border-color: var(--emerald); }
+  .branch.workbench::before { background: var(--emerald); }
+  .branch.policies { border-color: var(--amber); }
+  .branch.policies::before { background: var(--amber); }
+  .branch::before {
+    content: '';
+    position: absolute;
+    top: -22px; left: 50%;
+    transform: translateX(-50%);
+    width: 2px;
+    height: 22px;
+  }
+  .branch h4 {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--navy);
+    margin-bottom: 4px;
+  }
+  .branch .persona-hint {
+    font-size: 10px;
+    color: var(--slate-500);
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin-bottom: 10px;
+  }
+  .branch .job {
+    font-size: 13px;
+    color: var(--slate-600);
+    font-style: italic;
+    margin-bottom: 12px;
+    padding: 8px 12px;
+    background: var(--slate-50);
+    border-radius: 6px;
+    border-left: 3px solid;
+  }
+  .branch.insights .job { border-left-color: var(--violet); }
+  .branch.workbench .job { border-left-color: var(--emerald); }
+  .branch.policies .job { border-left-color: var(--amber); }
+  .branch .steps {
+    list-style: none;
+    font-size: 12px;
+    color: var(--slate-700);
+  }
+  .branch .steps li {
+    padding: 6px 0;
+    padding-left: 20px;
+    position: relative;
+  }
+  .branch .steps li::before {
+    content: '→';
+    position: absolute;
+    left: 0;
+    color: var(--slate-400);
+    font-weight: 700;
+  }
+
+  /* Convergence */
+  .converge {
+    margin-top: 32px;
+    text-align: center;
+    position: relative;
+  }
+  .converge::before {
+    content: '';
+    display: block;
+    width: 2px;
+    height: 24px;
+    background: var(--slate-300);
+    margin: 0 auto 4px;
+  }
+  .converge .decision {
+    display: inline-flex;
+    gap: 8px;
+    padding: 12px 20px;
+    background: white;
+    border: 2px solid var(--slate-300);
+    border-radius: 12px;
+    align-items: center;
+  }
+  .converge .decision .btn {
+    padding: 6px 14px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.03em;
+  }
+  .btn-approve { background: var(--emerald); color: white; }
+  .btn-modify  { background: var(--amber); color: white; }
+  .btn-reject  { background: var(--red); color: white; }
+  .converge .arrow { color: var(--slate-400); font-weight: 700; }
+  .converge .outcome {
+    margin-top: 12px;
+    font-size: 12px;
+    color: var(--slate-500);
+    font-style: italic;
+  }
+
+  /* Floating AI Manager */
+  .float-note {
+    margin-top: 40px;
+    padding: 20px 24px;
+    background: linear-gradient(135deg, #eef2ff, #f5f3ff);
+    border-radius: 12px;
+    border-left: 4px solid var(--cornflower);
+    display: flex;
+    gap: 16px;
+    align-items: center;
+  }
+  .float-note .icon {
+    font-size: 32px;
+    flex-shrink: 0;
+  }
+  .float-note h4 {
+    font-size: 15px;
+    color: var(--navy);
+    margin-bottom: 4px;
+    font-weight: 700;
+  }
+  .float-note p {
+    font-size: 13px;
+    color: var(--slate-600);
+    line-height: 1.5;
+  }
+  .float-note kbd {
+    display: inline-block;
+    padding: 2px 8px;
+    background: white;
+    border: 1px solid var(--slate-300);
+    border-radius: 4px;
+    font-family: monospace;
+    font-size: 11px;
+    margin: 0 3px;
+    box-shadow: 0 1px 0 var(--slate-300);
+  }
+
+  /* AI vs Human split */
+  .split-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+  }
+  @media (max-width: 900px) { .split-grid { grid-template-columns: 1fr; } }
+  .split-card {
+    background: white;
+    border-radius: 14px;
+    padding: 24px;
+    border: 1px solid var(--slate-200);
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+  }
+  .split-card.ai { border-top: 4px solid var(--emerald); }
+  .split-card.human { border-top: 4px solid var(--red); }
+  .split-card h3 {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--navy);
+    margin-bottom: 6px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .split-card .subtitle {
+    font-size: 12px;
+    color: var(--slate-500);
+    margin-bottom: 16px;
+  }
+  .split-card ul {
+    list-style: none;
+  }
+  .split-card ul li {
+    padding: 10px 0;
+    border-bottom: 1px dashed var(--slate-200);
+    font-size: 13px;
+    color: var(--slate-700);
+    display: flex;
+    gap: 10px;
+    align-items: start;
+  }
+  .split-card ul li:last-child { border-bottom: none; }
+  .split-card ul li .icon {
+    color: var(--emerald);
+    font-weight: 700;
+    flex-shrink: 0;
+  }
+  .split-card.human ul li .icon { color: var(--red); }
+
+  /* USPs */
+  .usp-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+  }
+  @media (max-width: 900px) { .usp-grid { grid-template-columns: repeat(2, 1fr); } }
+  @media (max-width: 600px) { .usp-grid { grid-template-columns: 1fr; } }
+  .usp-card {
+    background: white;
+    padding: 20px;
+    border-radius: 12px;
+    border: 1px solid var(--slate-200);
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+  }
+  .usp-num {
+    display: inline-block;
+    width: 28px; height: 28px;
+    border-radius: 6px;
+    background: linear-gradient(135deg, var(--cornflower), var(--purple));
+    color: white;
+    text-align: center;
+    line-height: 28px;
+    font-weight: 700;
+    font-size: 13px;
+    margin-bottom: 10px;
+  }
+  .usp-card h4 {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--navy);
+    margin-bottom: 6px;
+  }
+  .usp-card p {
+    font-size: 12px;
+    color: var(--slate-600);
+    line-height: 1.5;
+  }
+
+  /* Footer */
+  .footer {
+    margin-top: 40px;
+    padding-top: 24px;
+    border-top: 1px solid var(--slate-200);
+    text-align: center;
+    font-size: 12px;
+    color: var(--slate-500);
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <!-- HEADER -->
+  <div class="header">
+    <div class="pill">
+      <span class="dot"></span>
+      LIVE · SEA First-Mile · Peak-Season Revenue Capture AI
+    </div>
+    <h1>How Users Move Through <br><span class="gradient">The Command Center</span></h1>
+    <p>Every DTC seller researching 11.11 / 12.12 / Raya / Christmas capacity is caught within 8 minutes — before a rival 3PL signs them the same afternoon.</p>
+    <div class="peak-pills">
+      <span class="peak-pill pp-red"><span class="p-dot"></span>11.11</span>
+      <span class="peak-pill pp-amber"><span class="p-dot"></span>12.12</span>
+      <span class="peak-pill pp-emerald"><span class="p-dot"></span>Raya</span>
+      <span class="peak-pill pp-violet"><span class="p-dot"></span>Christmas</span>
+    </div>
+  </div>
+
+  <!-- SECTION 1 — PERSONAS -->
+  <div class="section">
+    <div class="section-title">
+      <span class="num">1</span>
+      <h2>Who this is for</h2>
+    </div>
+    <div class="personas">
+      <div class="persona-card primary-buyer">
+        <div class="persona-icon">🎯</div>
+        <span class="persona-tag tag-buyer">Buyer · Primary</span>
+        <h3>VP Sales / Head of Revenue</h3>
+        <div class="role">First-mile 3PL company (Ninja Van, GDEX, J&amp;T, Lalamove tier). Owns quota.</div>
+        <div class="quote">"One saved enterprise contract pays for this all year."</div>
+      </div>
+      <div class="persona-card primary-user">
+        <div class="persona-icon">👤</div>
+        <span class="persona-tag tag-user">User · Primary</span>
+        <h3>Peak-Season Sales Specialist</h3>
+        <div class="role">Front-line AE working the Workbench queue every day. Closes enterprise brand contracts.</div>
+        <div class="quote">"Give me every warm lead within 8 minutes. That's all I need."</div>
+      </div>
+      <div class="persona-card secondary-1">
+        <div class="persona-icon">⚙️</div>
+        <span class="persona-tag tag-secondary">User · Secondary</span>
+        <h3>Revenue Operations Manager</h3>
+        <div class="role">Tunes routing rules, wires integrations, monitors policy audit log.</div>
+        <div class="quote">"I want to change a rule without filing a Jira ticket."</div>
+      </div>
+      <div class="persona-card secondary-2">
+        <div class="persona-icon">📞</div>
+        <span class="persona-tag tag-secondary">User · Secondary</span>
+        <h3>Sales Development Rep (SDR)</h3>
+        <div class="role">Triages exceptions the AI wasn't sure about. Qualifies borderline sellers.</div>
+        <div class="quote">"Don't make me re-do the AI's homework."</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SECTION 2 — FLOW -->
+  <div class="section">
+    <div class="section-title">
+      <span class="num">2</span>
+      <h2>The user flow</h2>
+    </div>
+    <div class="flow">
+      <div class="flow-start">
+        <div class="entry-pill">▶ Log in</div>
+        <span class="arrow-down"></span>
+      </div>
+
+      <div class="dashboard-hub">
+        <span class="badge">DEFAULT LANDING</span>
+        <h4>📊 Dashboard</h4>
+        <div class="desc">At-a-glance state — Peak-Season countdown, 4 live KPIs, recent Operator runs</div>
+        <div class="mini-cards">
+          <div class="mini-card">🕐 95 days<br>to 11.11</div>
+          <div class="mini-card">👥 Sellers<br>Researching</div>
+          <div class="mini-card">🎯 Peak-Season<br>Prospects</div>
+          <div class="mini-card">🧠 Sales Desk<br>Queue</div>
+        </div>
+      </div>
+
+      <div class="branch-container">
+        <div class="branch insights">
+          <h4>💡 AI Insights</h4>
+          <div class="persona-hint">VP Sales · RevOps</div>
+          <div class="job">"Something needs my attention"</div>
+          <ul class="steps">
+            <li>See 4 real anomalies (buying group, rival 3PL, consent conflict, capacity)</li>
+            <li>Click suggested action → deep-links into Workbench or Policies</li>
+          </ul>
+        </div>
+
+        <div class="branch workbench">
+          <h4>🗂️ Workbench</h4>
+          <div class="persona-hint">Specialist · SDR</div>
+          <div class="job">"Show me what I should work now"</div>
+          <ul class="steps">
+            <li>Queue of 208 scored seller inquiries (top = enterprise brand)</li>
+            <li>Click row → see visited pages, duration, buying group, ICP score</li>
+            <li>Decide in one click</li>
+          </ul>
+        </div>
+
+        <div class="branch policies">
+          <h4>⚖️ AI Policies</h4>
+          <div class="persona-hint">RevOps</div>
+          <div class="job">"Change how routing decisions are made"</div>
+          <ul class="steps">
+            <li>7 live-editable policies (Peak-Season Priority, Enterprise Brand, etc.)</li>
+            <li>Change threshold → applies to next Operator run instantly</li>
+            <li>Audit log shows every evaluation</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="converge">
+        <div class="decision">
+          <span class="btn btn-approve">✓ APPROVE</span>
+          <span class="arrow">/</span>
+          <span class="btn btn-modify">✎ MODIFY</span>
+          <span class="arrow">/</span>
+          <span class="btn btn-reject">✕ REJECT</span>
+        </div>
+        <div class="outcome">→ decision written to <code>workbench_decisions</code> audit table<br>→ specialist calls the seller within 8 minutes</div>
+      </div>
+
+      <div class="float-note">
+        <div class="icon">💬</div>
+        <div>
+          <h4>AI Manager Chat — floating on every page</h4>
+          <p>Press <kbd>⌘</kbd><kbd>J</kbd> anywhere. Ask "How many enterprise brands researched capacity this week?" — Gemini calls a real tool against live Supabase data. <strong>Never fabricates numbers.</strong></p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SECTION 3 — AI vs HUMAN -->
+  <div class="section">
+    <div class="section-title">
+      <span class="num">3</span>
+      <h2>Where AI acts alone vs where humans must approve</h2>
+    </div>
+    <div class="split-grid">
+      <div class="split-card ai">
+        <h3>🤖 AI does autonomously</h3>
+        <div class="subtitle">Read-only, reversible, high-volume, low-stakes</div>
+        <ul>
+          <li><span class="icon">✓</span> Identify visitor from IP → company domain (enrichment)</li>
+          <li><span class="icon">✓</span> Score by ICP fit (industry, size, page depth, duration)</li>
+          <li><span class="icon">✓</span> Suppress known rival 3PL / bot visits</li>
+          <li><span class="icon">✓</span> Auto-nurture SMB sellers (&lt;500 orders/mo)</li>
+          <li><span class="icon">✓</span> Route to territory specialist by rule</li>
+          <li><span class="icon">✓</span> Draft outreach message (specialist still sends)</li>
+          <li><span class="icon">✓</span> Write every decision to append-only audit log</li>
+          <li><span class="icon">✓</span> Recompute Insights on every page load</li>
+        </ul>
+      </div>
+
+      <div class="split-card human">
+        <h3>🚦 Human MUST approve</h3>
+        <div class="subtitle">High-stakes, regulated, brand-facing, irreversible</div>
+        <ul>
+          <li><span class="icon">!</span> <strong>Enterprise brand contact</strong> (&gt;10K orders/mo — six-figure ARR)</li>
+          <li><span class="icon">!</span> <strong>Cross-border consent conflict</strong> (MY→EU / IN→US → PDPA/GDPR/DPDP)</li>
+          <li><span class="icon">!</span> <strong>Regulated Parcel</strong> (lithium batteries, aerosols, cosmetics w/ alcohol)</li>
+          <li><span class="icon">!</span> <strong>Sending any outreach message</strong> (brand voice, one-shot touchpoint)</li>
+          <li><span class="icon">!</span> <strong>Pricing / contract terms</strong> (never automated)</li>
+          <li><span class="icon">!</span> <strong>AI Policy changes</strong> (RevOps only, attributed in audit)</li>
+          <li><span class="icon">!</span> <strong>Adding data sources / integrations</strong> (credentials)</li>
+          <li><span class="icon">!</span> <strong>Ambiguous score (55–70% confidence)</strong> → Workbench triage</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- SECTION 4 — USPs -->
+  <div class="section">
+    <div class="section-title">
+      <span class="num">4</span>
+      <h2>What makes this unique</h2>
+    </div>
+    <div class="usp-grid">
+      <div class="usp-card">
+        <span class="usp-num">1</span>
+        <h4>🚨 Peak-Season Awareness</h4>
+        <p>Live countdown to next mega sale wired into every routing decision. No other sales tool does this.</p>
+      </div>
+      <div class="usp-card">
+        <span class="usp-num">2</span>
+        <h4>⚡ 8-Minute Speed-to-Lead SLA</h4>
+        <p>Enforced by the Peak-Season Priority policy. Backed by HBR research: 5-min response = 100× qualification rate.</p>
+      </div>
+      <div class="usp-card">
+        <span class="usp-num">3</span>
+        <h4>✏️ Live-Editable Policies</h4>
+        <p>Every rule in the UI, editable in seconds. Judges can change a threshold live during demo.</p>
+      </div>
+      <div class="usp-card">
+        <span class="usp-num">4</span>
+        <h4>🏗️ Two-Layer Architecture</h4>
+        <p>5 autonomous Operators (Supervity Auto) + 6 human command surfaces (Command Center). Every AI action is reversible.</p>
+      </div>
+      <div class="usp-card">
+        <span class="usp-num">5</span>
+        <h4>🛡️ Consent-Native, Cross-Border</h4>
+        <p>Only tool with a Consent Gate Operator enforcing PDPA/GDPR/DPDP for cross-border DTC sellers.</p>
+      </div>
+      <div class="usp-card">
+        <span class="usp-num">6</span>
+        <h4>🎯 Grounded AI Chat</h4>
+        <p>Gemini + function-calling over live Supabase data. Never fabricates numbers — every answer traceable.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- SECTION 5 — IMPROVEMENTS -->
+  <div class="section">
+    <div class="section-title">
+      <span class="num">5</span>
+      <h2>How to make this easier / more capable</h2>
+    </div>
+    <div class="split-grid">
+      <div class="split-card ai" style="border-top-color: var(--cornflower);">
+        <h3>🚀 Ship-blockers (next 2 weeks)</h3>
+        <div class="subtitle">Lowest cost, highest daily-user impact</div>
+        <ul>
+          <li><span class="icon" style="color: var(--cornflower);">→</span> <strong>Mobile-responsive Workbench</strong> — specialists work on-the-go</li>
+          <li><span class="icon" style="color: var(--cornflower);">→</span> <strong>Slack / Teams alerts</strong> — Peak-Season Priority fires → DM specialist with lead link</li>
+          <li><span class="icon" style="color: var(--cornflower);">→</span> <strong>Email digest</strong> — VP Sales gets daily "what happened yesterday"</li>
+          <li><span class="icon" style="color: var(--cornflower);">→</span> <strong>Keyboard-first Workbench</strong> — J/K to navigate, A/R/M to decide → 3× throughput</li>
+          <li><span class="icon" style="color: var(--cornflower);">→</span> <strong>Onboarding tour</strong> — new specialist productive in &lt;10 min</li>
+        </ul>
+      </div>
+
+      <div class="split-card human" style="border-top-color: var(--violet);">
+        <h3>🔮 30–90 day roadmap</h3>
+        <div class="subtitle">Bigger investments, compounding value</div>
+        <ul>
+          <li><span class="icon" style="color: var(--violet);">→</span> <strong>Auto-drafted outreach</strong> — Gemini generates first draft based on visited pages</li>
+          <li><span class="icon" style="color: var(--violet);">→</span> <strong>Native CRM sync</strong> (HubSpot / Salesforce / Zoho)</li>
+          <li><span class="icon" style="color: var(--violet);">→</span> <strong>ML predictive scoring</strong> — train on historical wins, not just rules</li>
+          <li><span class="icon" style="color: var(--violet);">→</span> <strong>Multi-language</strong> — Bahasa, Vietnamese, Thai, Chinese</li>
+          <li><span class="icon" style="color: var(--violet);">→</span> <strong>Voice AI callback</strong> — after 8-min alert, AI voice call as fallback</li>
+          <li><span class="icon" style="color: var(--violet);">→</span> <strong>Marketplace ingest</strong> — Shopee Partner + Lazada Seller APIs enrich scoring</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <div class="footer">
+    <strong>Team N1</strong> · Track 4 Sales Intelligence · Supervity Autopilot Asia Hackathon 2026 · Grand Finale APU Kuala Lumpur
+  </div>
+
+</div>
+</body>
+</html>

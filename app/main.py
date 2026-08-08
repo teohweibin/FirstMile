@@ -37,11 +37,18 @@ from .core.storage import GCSStorage, LocalStorage, StorageBackend
 from .middleware import AuditMiddleware
 from .routers import (
     admin_router,
+    agent_router,
     audit_router,
     auth_router,
+    chat_router,
+    data_manager_router,
     examples_router,
     health_router,
+    insights_router,
     items_router,
+    permission_matrix_router,
+    policies_router,
+    workbench_router,
 )
 from .security import get_current_user, verify_access
 
@@ -66,8 +73,8 @@ log.info(f"API Base Path: '{BASE_PATH}' (empty means root)")
 # =============================================================================
 
 app = FastAPI(
-    title="AutoPilot API",
-    description="AI Command Center — Full-stack template with FastAPI, Next.js, and PostgreSQL",
+    title="FirstMile API",
+    description="SEA First-Mile Peak-Season Revenue Capture AI — Command Center backend (FastAPI, Next.js, PostgreSQL)",
     version="2.0.0",
     docs_url=f"{BASE_PATH}/api/docs",
     redoc_url=f"{BASE_PATH}/api/redoc",
@@ -154,6 +161,27 @@ api_router.include_router(items_router)
 # Authorization pattern examples
 api_router.include_router(examples_router)
 
+# AI Policies engine (Round 2 - 20 points)
+api_router.include_router(policies_router)
+
+# Agent bridge — triggers Supervity Auto + reads pipeline state from Supabase
+api_router.include_router(agent_router)
+
+# Workbench — human-in-the-loop exception queue (Round 2 gate)
+api_router.include_router(workbench_router)
+
+# AI Insights — patterns/anomalies computed from real agent output (Round 2 - 15 pts)
+api_router.include_router(insights_router)
+
+# Data Manager — live health of every connected system (Round 2 gate: integrations)
+api_router.include_router(data_manager_router)
+
+# AI Manager chat — grounded Q&A + trigger actions (Round 2 - Command Center)
+api_router.include_router(chat_router)
+
+# Permission Matrix — role/permission grid edited from AI Policies
+api_router.include_router(permission_matrix_router)
+
 
 # =============================================================================
 # FILE STORAGE ENDPOINTS (kept inline for path matching order)
@@ -234,7 +262,7 @@ app.include_router(api_router)
 async def root():
     """Root endpoint - API information."""
     return {
-        "name": "AutoPilot API",
+        "name": "FirstMile API",
         "version": "2.0.0",
         "docs": f"{BASE_PATH}/api/docs",
         "health": f"{BASE_PATH}/api/health",
@@ -249,7 +277,7 @@ if BASE_PATH:
     async def base_path_root():
         """Base path root endpoint - API information."""
         return {
-            "name": "AutoPilot API",
+            "name": "FirstMile API",
             "version": "2.0.0",
             "docs": f"{BASE_PATH}/api/docs",
             "health": f"{BASE_PATH}/api/health",

@@ -39,6 +39,7 @@ export interface Policy {
   refined_instruction: string | null
   ai_instruction: string | null
   entity_name: string | null
+  action_on_match?: string
   is_active: boolean
   priority: number
   tags: string[]

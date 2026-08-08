@@ -16,6 +16,7 @@ export interface Insight {
   data?: Record<string, unknown>
   suggested_action?: string
   action_type?: string
+  action_target?: string | null
   confidence?: number
   created_at: string
   is_dismissed?: boolean
@@ -197,10 +198,10 @@ export function InsightCard({ insight, onAction, onDismiss }: InsightCardProps) 
                 variant="default"
                 size="sm"
                 onClick={() => onAction?.(insight)}
+                className="h-auto whitespace-normal text-left py-2"
               >
-                <Icons.zap className="mr-1.5 h-3.5 w-3.5" strokeWidth={1.5} />
-                {insight.suggested_action.slice(0, 30)}
-                {insight.suggested_action.length > 30 ? '...' : ''}
+                <Icons.zap className="mr-1.5 h-3.5 w-3.5 flex-shrink-0" strokeWidth={1.5} />
+                {insight.suggested_action}
               </Button>
             </div>
           )}

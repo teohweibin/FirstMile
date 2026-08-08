@@ -14,7 +14,7 @@ const mockSession: {
 } = {
   user: {
     name: 'Dev User',
-    email: 'dev@autopilot.local',
+    email: 'dev@firstmile.local',
   },
   roles: ['admin', 'user'],
   expires: '2099-12-31T23:59:59.999Z',

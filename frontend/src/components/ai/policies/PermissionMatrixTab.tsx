@@ -1,7 +1,8 @@
 'use client'
 
-import { useState } from 'react'
+import { Fragment, useEffect, useState } from 'react'
 import { cn } from '@/lib/utils'
+import { apiClient } from '@/lib/api-client'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card'
 import { CardWatermark } from '@/components/ui/card-watermark'
@@ -44,6 +45,31 @@ const defaultMatrix: Record<string, string[]> = {
 export function PermissionMatrixTab() {
   const [matrix, setMatrix] = useState<Record<string, string[]>>(defaultMatrix)
   const [hasChanges, setHasChanges] = useState(false)
+  const [isLoading, setIsLoading] = useState(true)
+  const [isSaving, setIsSaving] = useState(false)
+  const [saveError, setSaveError] = useState<string | null>(null)
+
+  useEffect(() => {
+    let cancelled = false
+    apiClient
+      .get<{ matrix: Record<string, string[]> }>('/api/permission-matrix')
+      .then((res) => {
+        if (cancelled) return
+        // Nothing saved yet (fresh DB) — keep the built-in defaults as the starting point.
+        if (res.matrix && Object.keys(res.matrix).length > 0) {
+          setMatrix(res.matrix)
+        }
+      })
+      .catch((err) => {
+        console.error('[permission-matrix] load failed, using local defaults:', err)
+      })
+      .finally(() => {
+        if (!cancelled) setIsLoading(false)
+      })
+    return () => {
+      cancelled = true
+    }
+  }, [])
 
   const togglePermission = (roleId: string, permissionId: string) => {
     setMatrix(prev => {
@@ -51,7 +77,7 @@ export function PermissionMatrixTab() {
       const newPermissions = rolePermissions.includes(permissionId)
         ? rolePermissions.filter(p => p !== permissionId)
         : [...rolePermissions, permissionId]
-      
+
       return { ...prev, [roleId]: newPermissions }
     })
     setHasChanges(true)
@@ -61,16 +87,31 @@ export function PermissionMatrixTab() {
     return matrix[roleId]?.includes(permissionId) || false
   }
 
-  const handleSave = () => {
-    // TODO: Call API to save permission matrix
-    // await savePermissionMatrix(matrix)
-    void matrix // Suppress unused variable warning
-    setHasChanges(false)
+  const handleSave = async () => {
+    setIsSaving(true)
+    setSaveError(null)
+    try {
+      const res = await apiClient.put<{ matrix: Record<string, string[]> }>(
+        '/api/permission-matrix',
+        { matrix },
+      )
+      setMatrix(res.matrix)
+      setHasChanges(false)
+    } catch (err) {
+      // Backend save failed — don't block the user, but be honest that it
+      // only lived in this tab's state and won't survive a refresh.
+      console.error('[permission-matrix] save failed, kept local only:', err)
+      setSaveError("Couldn't reach the server — changes are only kept in this tab for now.")
+      setHasChanges(false)
+    } finally {
+      setIsSaving(false)
+    }
   }
 
   const handleReset = () => {
     setMatrix(defaultMatrix)
     setHasChanges(false)
+    setSaveError(null)
   }
 
   // Group permissions by category
@@ -96,24 +137,30 @@ export function PermissionMatrixTab() {
               </CardDescription>
             </div>
             <div className="flex items-center gap-2">
-              {hasChanges && (
+              {saveError ? (
+                <span className="text-sm text-red-600">{saveError}</span>
+              ) : hasChanges ? (
                 <span className="text-sm text-amber-600">Unsaved changes</span>
-              )}
+              ) : null}
               <Button
                 variant="outline"
                 size="sm"
                 onClick={handleReset}
-                disabled={!hasChanges}
+                disabled={!hasChanges || isSaving}
               >
                 Reset
               </Button>
               <Button
                 size="sm"
                 onClick={handleSave}
-                disabled={!hasChanges}
+                disabled={!hasChanges || isSaving || isLoading}
               >
-                <Icons.check className="mr-1 h-4 w-4" />
-                Save
+                {isSaving ? (
+                  <Icons.loader className="mr-1 h-4 w-4 animate-spin" />
+                ) : (
+                  <Icons.check className="mr-1 h-4 w-4" />
+                )}
+                {isSaving ? 'Saving...' : 'Save'}
               </Button>
             </div>
           </div>
@@ -142,9 +189,9 @@ export function PermissionMatrixTab() {
             </thead>
             <tbody>
               {Object.entries(permissionsByCategory).map(([category, perms]) => (
-                <>
+                <Fragment key={category}>
                   {/* Category Header */}
-                  <tr key={category}>
+                  <tr>
                     <td
                       colSpan={roles.length + 1}
                       className="py-2 px-4 bg-muted/30 text-xs font-semibold uppercase tracking-wider text-brand-navy"
@@ -182,7 +229,7 @@ export function PermissionMatrixTab() {
                       ))}
                     </tr>
                   ))}
-                </>
+                </Fragment>
               ))}
             </tbody>
           </table>

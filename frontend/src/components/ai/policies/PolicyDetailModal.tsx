@@ -359,7 +359,7 @@ export function PolicyDetailModal({
                         Conditions ({policy.dsl.match_mode === 'any' ? 'Match ANY' : 'Match ALL'})
                       </p>
                       <div className="space-y-2">
-                        {policy.dsl.conditions.map((cond, idx) => {
+                        {(policy.dsl.conditions || []).map((cond, idx) => {
                           const opInfo = OPERATOR_SYMBOLS[cond.operator] || { symbol: cond.operator }
                           return (
                             <motion.div
@@ -388,24 +388,30 @@ export function PolicyDetailModal({
                       <p className="text-xs font-semibold text-emerald-700 mb-3 uppercase tracking-wide">
                         Then Perform
                       </p>
-                      <div className="flex flex-wrap gap-2">
-                        {policy.dsl.actions.map((action, idx) => (
-                          <motion.span
-                            key={idx}
-                            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm bg-emerald-100 text-emerald-700 border border-emerald-200 hover:bg-emerald-150 transition-colors"
-                            initial={{ opacity: 0, scale: 0.9 }}
-                            animate={{ opacity: 1, scale: 1 }}
-                            transition={{ delay: idx * 0.05 }}
-                            whileHover={{ scale: 1.02 }}
-                          >
-                            <Icons.check className="h-3.5 w-3.5" />
-                            <span className="font-medium">{formatActionType(action.type)}</span>
-                            {action.value != null && (
-                              <span className="text-emerald-600">: {String(action.value).slice(0, 30)}</span>
-                            )}
-                          </motion.span>
-                        ))}
-                      </div>
+                      {(policy.dsl.actions || []).length > 0 ? (
+                        <div className="flex flex-wrap gap-2">
+                          {(policy.dsl.actions || []).map((action, idx) => (
+                            <motion.span
+                              key={idx}
+                              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm bg-emerald-100 text-emerald-700 border border-emerald-200 hover:bg-emerald-150 transition-colors"
+                              initial={{ opacity: 0, scale: 0.9 }}
+                              animate={{ opacity: 1, scale: 1 }}
+                              transition={{ delay: idx * 0.05 }}
+                              whileHover={{ scale: 1.02 }}
+                            >
+                              <Icons.check className="h-3.5 w-3.5" />
+                              <span className="font-medium">{formatActionType(action.type)}</span>
+                              {action.value != null && (
+                                <span className="text-emerald-600">: {String(action.value).slice(0, 30)}</span>
+                              )}
+                            </motion.span>
+                          ))}
+                        </div>
+                      ) : (
+                        <p className="text-sm text-emerald-700/70 italic">
+                          No structured action — falls back to &ldquo;{formatActionType(policy.action_on_match ?? 'require_human_review')}&rdquo;
+                        </p>
+                      )}
                     </div>
                   </div>
                 ) : (

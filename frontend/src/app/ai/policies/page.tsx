@@ -3,6 +3,7 @@
 import { useState, useEffect, useCallback } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { cn } from '@/lib/utils'
+import { apiClient } from '@/lib/api-client'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
 import { CardWatermark } from '@/components/ui/card-watermark'
@@ -15,10 +16,10 @@ import { PermissionMatrixTab } from '@/components/ai/policies/PermissionMatrixTa
 import { StructuredBuilder } from '@/components/ai/policies/StructuredBuilder'
 
 // ============================================================================
-// Demo Data — Replace with your own API integration
+// Kept for reference only — no longer used. Data now comes from /api/policies.
 // ============================================================================
 
-const DEMO_POLICIES: Policy[] = [
+const _DEMO_POLICIES_UNUSED: Policy[] = [
   {
     id: 'demo-001',
     name: 'Auto-Approve Low Value Invoices',
@@ -179,16 +180,20 @@ export default function AIPoliciesPage() {
   const [isSavingStructured, setIsSavingStructured] = useState(false)
 
   // ============================================================================
-  // Data — Loaded from demo data (replace with API fetch)
+  // Data — Real API (GET /api/policies)
   // ============================================================================
 
-  const loadPolicies = useCallback(() => {
+  const loadPolicies = useCallback(async () => {
     setIsLoading(true)
-    // Simulate loading — replace with real API call
-    setTimeout(() => {
-      setPolicies(DEMO_POLICIES)
+    try {
+      const data = await apiClient.get<Policy[]>('/api/policies')
+      setPolicies(data)
+    } catch (err) {
+      console.error('[policies] load failed:', err)
+      setPolicies([])
+    } finally {
       setIsLoading(false)
-    }, 300)
+    }
   }, [])
 
   useEffect(() => {
@@ -196,7 +201,7 @@ export default function AIPoliciesPage() {
   }, [loadPolicies])
 
   // ============================================================================
-  // Policy Actions
+  // Policy Actions — all backed by real endpoints
   // ============================================================================
 
   const handleCardClick = useCallback((policy: Policy) => {
@@ -210,17 +215,25 @@ export default function AIPoliciesPage() {
   }, [])
 
   const handleSavePolicy = useCallback(async () => {
-    loadPolicies()
+    await loadPolicies()
   }, [loadPolicies])
 
   const togglePolicyStatus = useCallback(async (id: string, _isActive: boolean) => {
-    // Toggle locally (replace with API call)
-    setPolicies(prev => prev.map(p => p.id === id ? { ...p, is_active: !p.is_active } : p))
+    try {
+      const updated = await apiClient.patch<Policy>(`/api/policies/${id}/toggle`)
+      setPolicies(prev => prev.map(p => (p.id === id ? updated : p)))
+    } catch (err) {
+      console.error('[policies] toggle failed:', err)
+    }
   }, [])
 
   const deletePolicy = useCallback(async (id: string) => {
-    // Delete locally (replace with API call)
-    setPolicies(prev => prev.filter(p => p.id !== id))
+    try {
+      await apiClient.delete(`/api/policies/${id}`)
+      setPolicies(prev => prev.filter(p => p.id !== id))
+    } catch (err) {
+      console.error('[policies] delete failed:', err)
+    }
   }, [])
 
   const handlePolicyCreate = async (policyData: {
@@ -234,28 +247,26 @@ export default function AIPoliciesPage() {
     tags: string[]
     priority: number
   }) => {
-    // Add locally (replace with API call)
-    const newPolicy: Policy = {
-      id: `user-${Date.now()}`,
-      name: policyData.name,
-      description: policyData.description,
-      natural_language: policyData.naturalLanguage,
-      summary: policyData.description,
-      policy_type: policyData.policyType,
-      dsl: policyData.dsl as Policy['dsl'],
-      refined_instruction: policyData.refinedInstruction,
-      ai_instruction: policyData.naturalLanguage,
-      entity_name: policyData.entityName,
-      is_active: true,
-      priority: policyData.priority,
-      tags: policyData.tags,
-      execution_count: 0,
-      last_executed_at: null,
-      created_at: new Date().toISOString(),
-      updated_at: new Date().toISOString(),
+    try {
+      const created = await apiClient.post<Policy>('/api/policies', {
+        name: policyData.name,
+        description: policyData.description,
+        natural_language: policyData.naturalLanguage,
+        summary: policyData.description,
+        policy_type: policyData.policyType,
+        dsl: policyData.dsl,
+        refined_instruction: policyData.refinedInstruction,
+        ai_instruction: policyData.naturalLanguage,
+        entity_name: policyData.entityName,
+        priority: policyData.priority,
+        tags: policyData.tags,
+        is_active: true,
+      })
+      setPolicies(prev => [created, ...prev])
+      setActiveTab('policies')
+    } catch (err) {
+      console.error('[policies] create failed:', err)
     }
-    setPolicies(prev => [newPolicy, ...prev])
-    setActiveTab('policies')
   }
 
   // ============================================================================

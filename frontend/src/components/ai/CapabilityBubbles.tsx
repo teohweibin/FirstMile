@@ -11,12 +11,12 @@ interface Capability {
 }
 
 const CAPABILITIES: Capability[] = [
-  { icon: Icons.helpCircle, label: 'What can you help me with?', query: 'What can you help me with?' },
-  { icon: Icons.activity, label: 'Show recent activity', query: 'Show me recent activity' },
-  { icon: Icons.fileText, label: 'Generate a report', query: 'Generate a report' },
-  { icon: Icons.brain, label: 'Create a policy', query: 'Help me create a new policy' },
-  { icon: Icons.lightbulb, label: 'Show insights', query: 'Show me AI insights' },
-  { icon: Icons.info, label: 'Explain this page', query: 'Explain this page to me' },
+  { icon: Icons.activity, label: 'Pipeline state?', query: "What's the current first-mile seller pipeline state?" },
+  { icon: Icons.users, label: 'Top peak-season sellers', query: 'Show me the top-scored sellers researching peak-season capacity' },
+  { icon: Icons.brain, label: 'Sales desk queue', query: 'How many sellers are waiting for a specialist in the sales desk queue?' },
+  { icon: Icons.lightbulb, label: 'Rival 3PL scanning?', query: 'Any rival 3PLs rate-scanning our pricing pages recently?' },
+  { icon: Icons.fileText, label: 'Recent operator runs', query: 'Show recent operator run history' },
+  { icon: Icons.helpCircle, label: 'Pre-11.11 research burst', query: 'Which sellers are researching capacity ahead of 11.11 peak season?' },
 ]
 
 interface CapabilityBubblesProps {

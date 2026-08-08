@@ -1,5 +1,5 @@
 // frontend/src/app/api/auth/[...nextauth]/route.ts
-// AutoPilot Template — Auth bypass mode
+// FirstMile Command Center — Auth bypass mode
 // All users are auto-authenticated as "Dev User".
 
 import NextAuth, { AuthOptions } from 'next-auth'
@@ -9,14 +9,14 @@ const authOptions: AuthOptions = {
   providers: [
     CredentialsProvider({
       id: 'autopilot-dev',
-      name: 'AutoPilot Dev',
+      name: 'FirstMile Dev',
       credentials: {},
       async authorize() {
         // Auto-authenticate as Dev User — no real credentials needed
         return {
           id: 'dev-user-001',
           name: 'Dev User',
-          email: 'dev@autopilot.local',
+          email: 'dev@firstmile.local',
         }
       },
     }),

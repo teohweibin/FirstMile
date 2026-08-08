@@ -31,6 +31,22 @@ from .admin import (
 from .audit import AuditLogListResponse, AuditLogResponse, AuditStatsResponse
 from .auth import PendingStatusResponse, UserRegistration, UserRegistrationResponse
 from .item import Item, ItemBase, ItemCreate
+from .permission_matrix import PermissionMatrix
+from .policy import (
+    EvaluateRequest,
+    EvaluateResponse,
+    MatchedPolicy,
+    Policy,
+    PolicyCreate,
+    PolicyEvaluationRecord,
+    PolicyUpdate,
+)
+from .workbench import (
+    DecisionRecord,
+    DecisionRequest,
+    WorkbenchItem,
+    WorkbenchStats,
+)
 
 __all__ = [
     # Item schemas
@@ -79,4 +95,19 @@ __all__ = [
     "AuditLogResponse",
     "AuditLogListResponse",
     "AuditStatsResponse",
+    # Policy schemas
+    "Policy",
+    "PolicyCreate",
+    "PolicyUpdate",
+    "EvaluateRequest",
+    "EvaluateResponse",
+    "MatchedPolicy",
+    "PolicyEvaluationRecord",
+    # Workbench schemas
+    "WorkbenchItem",
+    "DecisionRequest",
+    "DecisionRecord",
+    "WorkbenchStats",
+    # Permission Matrix schemas
+    "PermissionMatrix",
 ]

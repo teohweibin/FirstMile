@@ -22,7 +22,7 @@ interface CardWatermarkProps {
 }
 
 /**
- * AutoPilot "S" logomark watermark for cards.
+ * FirstMile "S" logomark watermark for cards.
  * Creates a subtle branded texture inside card components.
  *
  * @example
@@ -59,7 +59,7 @@ export function CardWatermark({
         height: size,
       }}
     >
-      {/* The AutoPilot "S" logomark as an SVG watermark */}
+      {/* The FirstMile "S" logomark as an SVG watermark */}
       <svg
         viewBox='0 0 200 200'
         fill='none'

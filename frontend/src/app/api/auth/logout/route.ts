@@ -1,5 +1,5 @@
 // frontend/src/app/api/auth/logout/route.ts
-// AutoPilot Template — Simple logout
+// FirstMile Command Center — Simple logout
 
 import { NextResponse } from 'next/server'
 

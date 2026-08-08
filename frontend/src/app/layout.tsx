@@ -108,8 +108,8 @@ export default function RootLayout({
   return (
     <html lang='en' className='light' suppressHydrationWarning>
       <head>
-        <title>AutoPilot Command Center</title>
-        <meta name='description' content='AI Command Center — Build, govern, and monitor your AI workforce' />
+        <title>FirstMile Command Center</title>
+        <meta name='description' content='SEA First-Mile Peak-Season Revenue Capture AI — catch peak-season buyers before a rival 3PL calls them first' />
       </head>
       <body
         className={cn(

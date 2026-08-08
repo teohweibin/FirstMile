@@ -1,5 +1,5 @@
 // frontend/src/middleware.ts
-// AutoPilot Template — No auth middleware needed in dev mode.
+// FirstMile Command Center — No auth middleware needed in dev mode.
 // All requests pass through. Auth is handled by AUTH_BYPASS on the backend.
 
 import { NextResponse } from 'next/server'
