@@ -39,6 +39,7 @@ from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel
 
 from ..core import supabase_client
+from ..core import demo_pipeline
 
 log = logging.getLogger(__name__)
 router = APIRouter(prefix="/agent", tags=["Agent"])
@@ -87,6 +88,10 @@ async def trigger_supervity(overrides: dict[str, Any] | None = None) -> TriggerR
     (all confirmed against the workflow's own "API Details" modal in
     Supervity — this is not guessed.)
     """
+    if demo_pipeline.enabled():
+        run = demo_pipeline.trigger()
+        return TriggerResponse(ok=True, run_id=run["run_id"], status="demo_completed", detail="Demo run completed — no Supervity workflow or notifications were invoked.")
+
     overrides = overrides or {}
     api_key = os.getenv("SUPERVITY_API_KEY", "")
     trigger_url = os.getenv("SUPERVITY_TRIGGER_URL", "")
@@ -180,6 +185,8 @@ async def trigger_orchestrator(req: TriggerRequest = TriggerRequest()):
 @router.get("/summary")
 async def pipeline_summary():
     """Live KPI numbers for the Dashboard. Reads Supabase directly."""
+    if demo_pipeline.enabled():
+        return demo_pipeline.summary()
     try:
         totals = {
             "visitors_total": await supabase_client.count("visitor_activity"),
@@ -210,6 +217,9 @@ async def pipeline_summary():
 @router.get("/recent-runs")
 async def recent_runs(limit: int = 20):
     """Recent Orchestrator/Operator run entries from operator_run_log."""
+    if demo_pipeline.enabled():
+        rows = demo_pipeline.recent_runs(limit)
+        return {"runs": rows, "count": len(rows)}
     try:
         rows = await supabase_client.select(
             "operator_run_log",

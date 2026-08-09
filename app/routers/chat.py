@@ -23,6 +23,7 @@ from fastapi import APIRouter
 from pydantic import BaseModel
 
 from ..core import supabase_client
+from ..core import demo_pipeline
 
 log = logging.getLogger(__name__)
 router = APIRouter(prefix="/ai", tags=["AI Manager"])
@@ -63,6 +64,9 @@ class ChatResponse(BaseModel):
 
 
 async def _pipeline_summary() -> dict[str, int]:
+    if demo_pipeline.enabled():
+        demo = demo_pipeline.summary()
+        return {"visitors_total": demo["visitors_total"], "visitors_processed": demo["visitors_processed"], "identifications": demo["identifications"], "scored": demo["scored"], "cleared": demo["suppressed_cleared"], "suppressed": demo["suppressed_out"], "human_review_queue": demo["routing_needs_human"]}
     return {
         "visitors_total": await supabase_client.count("visitor_activity"),
         "visitors_processed": await supabase_client.count("visitor_activity", {"processed": "eq.true"}),
@@ -78,6 +82,8 @@ async def _pipeline_summary() -> dict[str, int]:
 
 
 async def _top_leads(limit: int = 5) -> list[dict[str, Any]]:
+    if demo_pipeline.enabled():
+        return demo_pipeline.top_leads(limit)
     rows = await supabase_client.select(
         "scoring_results",
         columns="visitor_activity_id,contact_id,account_id,icp_score,routing_decision",
@@ -100,6 +106,8 @@ async def _top_leads(limit: int = 5) -> list[dict[str, Any]]:
 
 
 async def _recent_runs(limit: int = 5) -> list[dict[str, Any]]:
+    if demo_pipeline.enabled():
+        return demo_pipeline.recent_runs(limit)
     return await supabase_client.select(
         "operator_run_log",
         columns="operator_name,run_at,records_processed,failure_count",

@@ -37,6 +37,12 @@ services:
     envVars:
       - key: APP_ENV
         value: production
+      - key: DEMO_MODE
+        value: "true"
+      # Demo counters are held in process memory; one worker keeps the state
+      # consistent across a visitor's requests.
+      - key: WEB_CONCURRENCY
+        value: "1"
       - key: AUTH_BYPASS
         value: "true"
       - key: DATABASE_URL
