@@ -17,6 +17,7 @@ from sqlalchemy import func
 from sqlalchemy.orm import Session
 
 from ..core import supabase_client
+from ..core import demo_pipeline
 from ..core.database import get_db
 from ..models.workbench import WorkbenchDecision
 from ..schemas.workbench import (
@@ -135,6 +136,8 @@ async def _fetch_queue_items(limit: int) -> list[dict[str, Any]]:
 @router.get("/queue", response_model=list[WorkbenchItem])
 async def get_queue(limit: int = Query(50, le=200)):
     """Live queue of exceptions awaiting a human decision."""
+    if demo_pipeline.enabled():
+        return demo_pipeline.workbench_items(limit)
     try:
         return await _fetch_queue_items(limit)
     except Exception as e:

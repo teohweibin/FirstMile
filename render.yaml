@@ -1,0 +1,77 @@
+services:
+  # Public Command Center. All browser API requests are proxied to the API
+  # service, so no browser-side API URL needs to be configured.
+  - type: web
+    name: firstmile-command-center
+    runtime: docker
+    region: singapore
+    plan: free
+    dockerContext: ./frontend
+    dockerfilePath: ./frontend/Dockerfile
+    healthCheckPath: /
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: INTERNAL_API_URL
+        fromService:
+          type: web
+          name: firstmile-api
+          envVarKey: RENDER_EXTERNAL_URL
+      - key: NEXTAUTH_URL
+        fromService:
+          type: web
+          name: firstmile-command-center
+          envVarKey: RENDER_EXTERNAL_URL
+      - key: NEXTAUTH_SECRET
+        generateValue: true
+
+  # Render's free tier does not support private services. This API is public,
+  # but browser traffic still goes through the frontend's same-origin proxy.
+  - type: web
+    name: firstmile-api
+    runtime: docker
+    region: singapore
+    plan: free
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /api/health
+    envVars:
+      - key: APP_ENV
+        value: production
+      - key: DEMO_MODE
+        value: "true"
+      # Demo counters are held in process memory; one worker keeps the state
+      # consistent across a visitor's requests.
+      - key: WEB_CONCURRENCY
+        value: "1"
+      - key: AUTH_BYPASS
+        value: "true"
+      - key: DATABASE_URL
+        # Paste the Supabase Session Pooler connection string from
+        # Project Settings -> Database -> Connect. This keeps the demo
+        # data in Supabase instead of creating an expiring Render database.
+        sync: false
+      - key: FRONTEND_URL
+        fromService:
+          type: web
+          name: firstmile-command-center
+          envVarKey: RENDER_EXTERNAL_URL
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_ANON_KEY
+        sync: false
+      - key: SUPERVITY_API_KEY
+        sync: false
+      - key: SUPERVITY_TRIGGER_URL
+        sync: false
+      - key: SUPERVITY_WORKFLOW_ID
+        sync: false
+      - key: SUPERVITY_ACTIVE_ORG
+        sync: false
+      - key: SUPERVITY_NOTIFICATION_TARGET
+        sync: false
+      - key: SUPERVITY_SALES_TEAM_EMAIL
+        sync: false
+      - key: GROQ_API_KEY
+        sync: false
+      - key: GEMINI_API_KEY
+        sync: false

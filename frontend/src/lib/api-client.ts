@@ -4,7 +4,7 @@ import { getSession } from 'next-auth/react'
 // origin as the page" (routes through the /api/[...path] proxy so the
 // backend is never exposed directly) — that's a valid value, not a signal
 // to fall back to localhost.
-const API_URL = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:8001'
+const API_URL = process.env.NEXT_PUBLIC_API_URL ?? ''
 const BASE_PATH = process.env.NEXT_PUBLIC_BASE_PATH || ''
 
 /**
