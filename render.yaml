@@ -1,11 +1,11 @@
 services:
-  # Public Command Center. All browser API requests are proxied to the
-  # private API service, so no browser-side API URL needs to be configured.
+  # Public Command Center. All browser API requests are proxied to the API
+  # service, so no browser-side API URL needs to be configured.
   - type: web
     name: firstmile-command-center
     runtime: docker
     region: singapore
-    plan: starter
+    plan: free
     dockerContext: ./frontend
     dockerfilePath: ./frontend/Dockerfile
     healthCheckPath: /
@@ -14,9 +14,9 @@ services:
         value: production
       - key: INTERNAL_API_URL
         fromService:
-          type: pserv
+          type: web
           name: firstmile-api
-          property: hostport
+          envVarKey: RENDER_EXTERNAL_URL
       - key: NEXTAUTH_URL
         fromService:
           type: web
@@ -25,23 +25,25 @@ services:
       - key: NEXTAUTH_SECRET
         generateValue: true
 
-  # Not exposed to the public internet. The frontend accesses it over
-  # Render's private network through its Next.js API proxy.
-  - type: pserv
+  # Render's free tier does not support private services. This API is public,
+  # but browser traffic still goes through the frontend's same-origin proxy.
+  - type: web
     name: firstmile-api
     runtime: docker
     region: singapore
-    plan: starter
+    plan: free
     dockerfilePath: ./Dockerfile
+    healthCheckPath: /api/health
     envVars:
       - key: APP_ENV
         value: production
       - key: AUTH_BYPASS
         value: "true"
       - key: DATABASE_URL
-        fromDatabase:
-          name: firstmile-postgres
-          property: connectionString
+        # Paste the Supabase Session Pooler connection string from
+        # Project Settings -> Database -> Connect. This keeps the demo
+        # data in Supabase instead of creating an expiring Render database.
+        sync: false
       - key: FRONTEND_URL
         fromService:
           type: web
@@ -67,11 +69,3 @@ services:
         sync: false
       - key: GEMINI_API_KEY
         sync: false
-
-databases:
-  - name: firstmile-postgres
-    region: singapore
-    plan: basic-256mb
-    databaseName: firstmile
-    user: firstmile
-    postgresMajorVersion: "15"
