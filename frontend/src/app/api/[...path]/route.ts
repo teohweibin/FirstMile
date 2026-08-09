@@ -12,9 +12,15 @@ import { NextRequest, NextResponse } from 'next/server'
 
 const INTERNAL_API_URL = process.env.INTERNAL_API_URL || 'http://backend:8000'
 
+// Render Blueprints expose an internal service as "host:port". Docker Compose
+// and local setups commonly provide a complete URL, so support both forms.
+const backendOrigin = /^https?:\/\//.test(INTERNAL_API_URL)
+  ? INTERNAL_API_URL
+  : `http://${INTERNAL_API_URL}`
+
 async function proxy(req: NextRequest, path: string[]) {
   const search = req.nextUrl.search
-  const targetUrl = `${INTERNAL_API_URL}/api/${path.join('/')}${search}`
+  const targetUrl = `${backendOrigin}/api/${path.join('/')}${search}`
 
   const headers = new Headers(req.headers)
   headers.delete('host')
