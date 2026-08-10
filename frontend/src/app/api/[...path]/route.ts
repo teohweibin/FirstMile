@@ -9,6 +9,7 @@
 // intercepts the existing /api/auth/* (NextAuth) routes.
 
 import { NextRequest, NextResponse } from 'next/server'
+import { demoInsights, demoQueue, demoRuns, demoSummary, triggerDemoRun } from '@/lib/portfolio-demo'
 
 const INTERNAL_API_URL = process.env.INTERNAL_API_URL || 'http://backend:8000'
 
@@ -18,7 +19,32 @@ const backendOrigin = /^https?:\/\//.test(INTERNAL_API_URL)
   ? INTERNAL_API_URL
   : `http://${INTERNAL_API_URL}`
 
+function isPortfolioDemo() {
+  return process.env.PORTFOLIO_DEMO === 'true'
+}
+
+function demoResponse(req: NextRequest, path: string[]) {
+  const endpoint = path.join('/')
+  const limit = Number(req.nextUrl.searchParams.get('limit') || 20)
+
+  if (endpoint === 'agent/trigger' && req.method === 'POST') return NextResponse.json(triggerDemoRun())
+  if (endpoint === 'agent/summary') return NextResponse.json(demoSummary())
+  if (endpoint === 'agent/recent-runs') return NextResponse.json({ runs: demoRuns(limit), count: demoRuns(limit).length })
+  if (endpoint === 'workbench/queue') return NextResponse.json(demoQueue.slice(0, limit))
+  if (endpoint === 'workbench/stats') return NextResponse.json({ queue_total: demoQueue.length, strategic: 1, ambiguous: 1, pending_review: 0, decisions_today: 0 })
+  if (endpoint === 'insights') return NextResponse.json(demoInsights)
+  if (endpoint === 'insights/stats') return NextResponse.json({ total: demoInsights.length, critical: 1, warning: 1, info: 0 })
+  if (endpoint === 'data-manager/integrations') return NextResponse.json([
+    { id: 'portfolio-data', name: 'Portfolio demo dataset', category: 'system_of_record', purpose: 'Embedded data for safe product exploration', endpoint: 'In-memory', health: 'healthy', detail: 'No external provider is connected', last_checked: new Date().toISOString() },
+  ])
+  if (endpoint === 'data-manager/summary') return NextResponse.json({ total: 1, healthy: 1, degraded: 0, down: 0, not_configured: 0 })
+  if (endpoint === 'ai/chat' && req.method === 'POST') return NextResponse.json({ response: 'This portfolio demo uses embedded sample data. Try “What\'s the pipeline state?” or click Run Pipeline to simulate a safe workflow run.', tool_calls: [], model_used: 'portfolio-demo', suggested_followups: ['What\'s the pipeline state?', 'Show recent operator runs'] })
+
+  return NextResponse.json({ detail: 'This action is unavailable in the portfolio demo.' }, { status: 501 })
+}
+
 async function proxy(req: NextRequest, path: string[]) {
+  if (isPortfolioDemo()) return demoResponse(req, path)
   const search = req.nextUrl.search
   const targetUrl = `${backendOrigin}/api/${path.join('/')}${search}`
 
