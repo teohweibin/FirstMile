@@ -83,21 +83,21 @@ function AnimatedNumber({ value, suffix = '', prefix = '' }: { value: number; su
   const [display, setDisplay] = useState(0)
   const ref = useRef<HTMLSpanElement>(null)
   const isInView = useInView(ref, { once: true, amount: 0.5 })
-  const done = useRef(false)
 
   useEffect(() => {
-    if (!isInView || done.current) return
-    done.current = true
+    if (!isInView) return
     const start = performance.now()
     const duration = 900
+    let frame = 0
     const animate = (now: number) => {
       const p = Math.min((now - start) / duration, 1)
       const eased = 1 - Math.pow(2, -10 * p)
       setDisplay(Math.round(eased * value))
-      if (p < 1) requestAnimationFrame(animate)
+      if (p < 1) frame = requestAnimationFrame(animate)
       else setDisplay(value)
     }
-    requestAnimationFrame(animate)
+    frame = requestAnimationFrame(animate)
+    return () => cancelAnimationFrame(frame)
   }, [isInView, value])
 
   return <span ref={ref}>{prefix}{display.toLocaleString()}{suffix}</span>
