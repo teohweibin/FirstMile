@@ -9,7 +9,7 @@
 // intercepts the existing /api/auth/* (NextAuth) routes.
 
 import { NextRequest, NextResponse } from 'next/server'
-import { demoInsights, demoQueue, demoRuns, demoSummary, triggerDemoRun } from '@/lib/portfolio-demo'
+import { demoInsights, demoPolicies, demoQueue, demoRuns, demoSummary, triggerDemoRun } from '@/lib/portfolio-demo'
 
 const INTERNAL_API_URL = process.env.INTERNAL_API_URL || 'http://backend:8000'
 
@@ -38,6 +38,8 @@ function demoResponse(req: NextRequest, path: string[]) {
     { id: 'portfolio-data', name: 'Portfolio demo dataset', category: 'system_of_record', purpose: 'Embedded data for safe product exploration', endpoint: 'In-memory', health: 'healthy', detail: 'No external provider is connected', last_checked: new Date().toISOString() },
   ])
   if (endpoint === 'data-manager/summary') return NextResponse.json({ total: 1, healthy: 1, degraded: 0, down: 0, not_configured: 0 })
+  if (endpoint === 'policies') return NextResponse.json(demoPolicies)
+  if (endpoint === 'policies/stats') return NextResponse.json({ total: demoPolicies.length, active: demoPolicies.filter(policy => policy.is_active).length, logical: demoPolicies.filter(policy => policy.policy_type === 'logical').length, natural_language: demoPolicies.filter(policy => policy.policy_type === 'natural_language').length, total_evaluations: demoPolicies.reduce((total, policy) => total + policy.execution_count, 0) })
   if (endpoint === 'ai/chat' && req.method === 'POST') return NextResponse.json({ response: 'This portfolio demo uses embedded sample data. Try “What\'s the pipeline state?” or click Run Pipeline to simulate a safe workflow run.', tool_calls: [], model_used: 'portfolio-demo', suggested_followups: ['What\'s the pipeline state?', 'Show recent operator runs'] })
 
   return NextResponse.json({ detail: 'This action is unavailable in the portfolio demo.' }, { status: 501 })

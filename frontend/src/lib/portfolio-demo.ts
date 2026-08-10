@@ -37,6 +37,48 @@ export const demoInsights = [
   { id: 'consent-demo', title: 'Two seller contacts need consent review', kind: 'anomaly', severity: 'critical', confidence: 0.95, summary: 'Demo consent records indicate a cross-region mismatch before outreach.', detail: { conflict_count: 2 }, action: 'Review the Consent Gate policy', action_target: '/ai/policies', generated_at: '2026-08-09T09:00:00Z' },
 ]
 
+export const demoPolicies = [
+  {
+    id: 'policy-strategic-review',
+    name: 'Strategic brand human review',
+    description: 'Routes high-fit strategic brands to a senior specialist before any automated outreach.',
+    summary: 'Protects enterprise opportunities with an 8-minute human response path.',
+    natural_language: 'When a strategic brand has an ICP score of at least 0.80, require senior specialist review before outreach.',
+    policy_type: 'logical' as const,
+    dsl: { conditions: [{ field: 'is_strategic', operator: 'equals', value: true }, { field: 'icp_score', operator: 'greater_or_equal', value: 0.8 }], actions: [{ type: 'require_human_review' }, { type: 'assign_senior_specialist' }], match_mode: 'all' as const },
+    refined_instruction: null, ai_instruction: 'WHEN strategic account AND ICP score >= 0.80 THEN require senior review.', entity_name: 'lead', applies_to: 'route', action_on_match: 'require_human_review', is_active: true, priority: 1, tags: ['strategic', 'enterprise', 'routing'], execution_count: 18, last_executed_at: '2026-08-09T09:00:00Z', created_at: '2026-07-18T09:00:00Z', updated_at: '2026-08-09T09:00:00Z',
+  },
+  {
+    id: 'policy-consent-gate',
+    name: 'Cross-border consent gate',
+    description: 'Blocks outreach when a seller’s consent jurisdiction conflicts with their contact region.',
+    summary: 'Prevents non-compliant cross-border outreach before the sales desk is notified.',
+    natural_language: 'For EU, MY, or IN contacts, block outreach whenever consent region conflicts with contact region or explicit consent is missing.',
+    policy_type: 'natural_language' as const,
+    dsl: null, refined_instruction: 'Block outreach on any cross-border consent mismatch.', ai_instruction: 'Require valid consent before outreach across jurisdictions.', entity_name: 'contact', applies_to: 'consent_gate', action_on_match: 'deny', is_active: true, priority: 2, tags: ['consent', 'gdpr', 'pdpa', 'compliance'], execution_count: 9, last_executed_at: '2026-08-09T08:41:00Z', created_at: '2026-07-22T09:00:00Z', updated_at: '2026-08-09T08:41:00Z',
+  },
+  {
+    id: 'policy-competitor-suppress',
+    name: 'Competitor rate-scan suppression',
+    description: 'Suppresses known rival 3PL domains from the sales queue and records the event for review.',
+    summary: 'Keeps competitor intelligence scans out of seller follow-up queues.',
+    natural_language: 'Suppress visitors from known competitor domains and do not send them to the sales team.',
+    policy_type: 'logical' as const,
+    dsl: { conditions: [{ field: 'is_competitor', operator: 'equals', value: true }], actions: [{ type: 'suppress_lead' }, { type: 'write_audit_log' }], match_mode: 'all' as const },
+    refined_instruction: null, ai_instruction: 'WHEN visitor is a competitor THEN suppress lead and audit.', entity_name: 'visitor', applies_to: 'suppress', action_on_match: 'deny', is_active: true, priority: 3, tags: ['competitor', 'suppression', 'pricing'], execution_count: 27, last_executed_at: '2026-08-09T08:55:00Z', created_at: '2026-07-24T09:00:00Z', updated_at: '2026-08-09T08:55:00Z',
+  },
+  {
+    id: 'policy-capacity-overflow',
+    name: 'Peak-season specialist overflow',
+    description: 'Re-routes qualified leads when the assigned specialist is at capacity.',
+    summary: 'Maintains the eight-minute SLA when a sales desk is overloaded.',
+    natural_language: 'If a specialist is at maximum capacity, route qualified sellers to the regional backup specialist.',
+    policy_type: 'logical' as const,
+    dsl: { conditions: [{ field: 'current_capacity', operator: 'greater_or_equal', value: 20 }], actions: [{ type: 'route_to_backup' }, { type: 'notify_manager' }], match_mode: 'all' as const },
+    refined_instruction: null, ai_instruction: 'WHEN specialist is at capacity THEN route qualified seller to backup.', entity_name: 'lead', applies_to: 'route', action_on_match: 'allow', is_active: true, priority: 4, tags: ['capacity', 'sla', 'routing'], execution_count: 12, last_executed_at: '2026-08-09T08:58:00Z', created_at: '2026-07-28T09:00:00Z', updated_at: '2026-08-09T08:58:00Z',
+  },
+]
+
 export function demoSummary() {
   return { ...summary }
 }
