@@ -19,7 +19,6 @@ const nextConfig: NextConfig = {
     // to fall back to localhost.
     NEXT_PUBLIC_API_URL:
       process.env.NEXT_PUBLIC_API_URL ?? '',
-    INTERNAL_API_URL: process.env.INTERNAL_API_URL || 'http://backend:8000',
   },
   serverExternalPackages: [],
 
