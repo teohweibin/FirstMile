@@ -1,0 +1,108 @@
+'use client'
+
+import './globals.css'
+import { useState } from 'react'
+import { Providers } from './providers'
+import { Header } from '@/components/layout/Header'
+import { Sidebar, SidebarProvider, useSidebar } from '@/components/layout/Sidebar'
+import { MobileSidebar } from '@/components/layout/MobileSidebar'
+import { VisualPattern } from '@/components/brand'
+import { Funnel_Display, Geologica } from 'next/font/google'
+import { cn } from '@/lib/utils'
+
+// Configure Funnel Display (Primary / Headings)
+const funnel = Funnel_Display({
+  subsets: ['latin'],
+  variable: '--font-funnel',
+  display: 'swap',
+})
+
+// Configure Geologica (Secondary / Body)
+const geologica = Geologica({
+  subsets: ['latin'],
+  variable: '--font-geologica',
+  display: 'swap',
+})
+
+// Inner layout that can access sidebar context
+function LayoutContent({ children }: { children: React.ReactNode }) {
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
+  const { isCollapsed } = useSidebar()
+  return (
+    <>
+      {/* Ambient visual pattern */}
+      <VisualPattern variant='subtle' />
+
+      {/* Desktop Sidebar */}
+      <Sidebar />
+
+      {/* Mobile Sidebar */}
+      <MobileSidebar
+        isOpen={mobileMenuOpen}
+        onClose={() => setMobileMenuOpen(false)}
+      />
+
+      {/* Main content area */}
+      <div
+        className={cn(
+          'min-h-screen',
+          // Offset for fixed sidebar - responds to collapse state
+          isCollapsed ? 'md:pl-16' : 'md:pl-64',
+          // Transition for sidebar collapse
+          'transition-all duration-300 ease-out'
+        )}
+      >
+        {/* Floating Header */}
+        <Header onOpenMobileMenu={() => setMobileMenuOpen(true)} />
+
+        {/* Main content with landmark role */}
+        <main
+          id='main-content'
+          role='main'
+          aria-label='Main content'
+          className={cn(
+            'flex flex-col',
+            // Account for floating header (h-14 + top-4 + gap)
+            'pt-24',
+            // Padding
+            'px-4 pb-8 lg:px-8',
+            // Min height for full viewport
+            'min-h-screen'
+          )}
+          tabIndex={-1}
+        >
+          {children}
+        </main>
+      </div>
+    </>
+  )
+}
+
+export default function RootLayout({
+  children,
+}: {
+  children: React.ReactNode
+}) {
+  return (
+    <html lang='en' className='light' suppressHydrationWarning>
+      <head>
+        <title>FirstMile Command Center</title>
+        <meta name='description' content='SEA First-Mile Peak-Season Revenue Capture AI — catch peak-season buyers before a rival 3PL calls them first' />
+      </head>
+      <body
+        className={cn(
+          'min-h-screen font-sans antialiased',
+          'bg-background text-foreground',
+          funnel.variable,
+          geologica.variable
+        )}
+      >
+        <Providers>
+          <SidebarProvider>
+            <LayoutContent>{children}</LayoutContent>
+          </SidebarProvider>
+        </Providers>
+      </body>
+    </html>
+  )
+}
