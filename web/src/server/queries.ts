@@ -203,7 +203,7 @@ export async function integrations() {
     item('database', 'Database', 'database', 'Leads, results, policies and decisions',
       isPersistent() ? 'Postgres (DATABASE_URL)' : 'In memory',
       isPersistent() ? 'healthy' : 'degraded',
-      isPersistent() ? 'Connected' : 'No database connected. Changes are lost when the server restarts', latency),
+      isPersistent() ? 'Connected' : 'No database connected. Changes can disappear between clicks until one is', latency),
     item('pipeline', 'Pipeline', 'workflow', 'Identify, Score, Suppress, Consent Gate, Route', 'Runs inside this app',
       run ? 'healthy' : 'not_configured', run ? `Last run ${utc(run.run_at)}` : 'No runs yet'),
     item('model', 'Language model', 'workflow', 'Free-form chat and reading plain-English policies',

@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
-import { motion, useInView } from 'framer-motion'
+import { motion } from 'framer-motion'
 import { apiClient } from '@/lib/api-client'
 import { nextPeakSeason } from '@/lib/peak-season'
 import { Button } from '@/components/ui/button'
@@ -84,27 +84,24 @@ const itemVariants = {
 // ============================================================================
 
 function AnimatedNumber({ value, suffix = '', prefix = '' }: { value: number; suffix?: string; prefix?: string }) {
-  const [display, setDisplay] = useState(0)
-  const ref = useRef<HTMLSpanElement>(null)
-  const isInView = useInView(ref, { once: true, amount: 0.5 })
-  const done = useRef(false)
+  const [display, setDisplay] = useState(value)
+  const shown = useRef(value)
 
+  // Count from the number on screen to the new one, so a run visibly moves the totals.
   useEffect(() => {
-    if (!isInView || done.current) return
-    done.current = true
+    const from = shown.current
+    if (from === value) return
     const start = performance.now()
-    const duration = 900
-    const animate = (now: number) => {
-      const p = Math.min((now - start) / duration, 1)
-      const eased = 1 - Math.pow(2, -10 * p)
-      setDisplay(Math.round(eased * value))
-      if (p < 1) requestAnimationFrame(animate)
-      else setDisplay(value)
-    }
-    requestAnimationFrame(animate)
-  }, [isInView, value])
+    let frame = requestAnimationFrame(function animate(now) {
+      const p = Math.min(Math.max((now - start) / 900, 0), 1)
+      shown.current = Math.round(from + (value - from) * (1 - Math.pow(1 - p, 3)))
+      setDisplay(shown.current)
+      if (p < 1) frame = requestAnimationFrame(animate)
+    })
+    return () => cancelAnimationFrame(frame)
+  }, [value])
 
-  return <span ref={ref}>{prefix}{display.toLocaleString()}{suffix}</span>
+  return <span>{prefix}{display.toLocaleString()}{suffix}</span>
 }
 
 function PeakSeasonPill({ label, tone, active }: { label: string; tone: 'red' | 'amber' | 'emerald' | 'violet'; active?: boolean }) {
@@ -633,7 +630,7 @@ export default function HomePage() {
 
       {!s.persistent && (
         <div className="rounded-lg border border-blue-200 bg-blue-50 p-3 text-sm text-blue-900">
-          No database is connected yet, so changes here are temporary.{' '}
+          No database is connected yet, so a change can disappear on your next click.{' '}
           <Link href="/data-manager" className="font-semibold underline">See connections</Link>
         </div>
       )}
